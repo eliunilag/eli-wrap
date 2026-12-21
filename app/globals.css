@@ -13,8 +13,6 @@
 
   --font-display: var(--font-nightly), var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
-  --font-western: var(--font-western), Georgia, serif;
-  --color-eli-blush: #ffe8ee;      /* pale tint of brand pink: "paper" for the Western theme */
 }
 
 @layer base {
@@ -27,7 +25,6 @@
   .theme-yellow     { --bg: var(--color-eli-yellow);     --fg: var(--color-eli-charcoal); --accent: var(--color-eli-purple); }
   .theme-periwinkle { --bg: var(--color-eli-periwinkle); --fg: var(--color-eli-charcoal); --accent: var(--color-eli-purple); }
   .theme-orange     { --bg: var(--color-eli-orange);     --fg: var(--color-eli-charcoal); --accent: #fff; }
-  .theme-blush      { --bg: var(--color-eli-blush);      --fg: var(--color-eli-charcoal); --accent: var(--color-eli-pink); }
   .theme-teal       { --bg: var(--color-eli-teal);       --fg: var(--color-eli-charcoal); --accent: var(--color-eli-yellow); }
   
   [class*="theme-"] {
@@ -58,14 +55,13 @@ body {
   /* Brand: headline sizes. Nightly ≥ 50px, Space Grotesk headlines ≥ 30px.
      Never all-caps or all-lowercase headlines. */
   /* Heavy, tightly-set grotesque for the big Wrapped moments (Space Grotesk 700). */
-  /* 2026 theme: pink cowgirl Western. Headlines are set in Rye (poster slab),
-     centred, at calm sizes; body copy stays Space Grotesk. */
+  /* Wrapped style: huge, heavy, tightly set Space Grotesk on full-screen colour. */
   .display {
-    font-family: var(--font-western);
-    font-weight: 400;
-    font-size: var(--display-size, clamp(2.75rem, 7.5vw, 6.5rem));
-    line-height: 1.02;
-    letter-spacing: 0.01em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: max(50px, var(--display-size, clamp(3rem, 10vw, 9rem)));
+    line-height: 0.9;
+    letter-spacing: -0.05em;
   }
   /* Nightly: the brand's groovy display face, for accents only (demo file lacks digits). */
   .groovy {
@@ -95,33 +91,12 @@ body {
   html[data-motion="reduced"] .blob { animation: none; }
   @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
   .headline {
-    font-family: var(--font-western);
-    font-weight: 400;
-    font-size: var(--headline-size, clamp(2rem, 4.6vw, 3.6rem));
-    line-height: 1.08;
-    letter-spacing: 0.01em;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: max(30px, var(--headline-size, clamp(2rem, 4.6vw, 3.8rem)));
+    line-height: 1.02;
+    letter-spacing: -0.035em;
   }
-  .western { font-family: var(--font-western); font-weight: 400; }
-  /* Ornamental rule: ✦ —— ✦ */
-  .rule {
-    display: flex; align-items: center; gap: 0.75rem; width: min(100%, 22rem);
-    margin-inline: auto; color: currentColor; opacity: 0.85;
-  }
-  .rule::before, .rule::after { content: ""; flex: 1; height: 2px; background: currentColor; border-radius: 2px; }
-  /* Wooden-plank sign: flat colour, ink outline, two nail heads. */
-  .plank {
-    position: relative;
-    border: 3px solid var(--color-eli-charcoal);
-    border-radius: 0.9rem;
-    box-shadow: 4px 4px 0 var(--color-eli-charcoal);
-  }
-  .plank::before, .plank::after {
-    content: ""; position: absolute; top: 0.6rem; width: 0.55rem; height: 0.55rem;
-    border-radius: 999px; background: var(--color-eli-charcoal);
-  }
-  .plank::before { left: 0.6rem; }
-  .plank::after { right: 0.6rem; }
-  
   /* Bold outline + solid, unblurred offset shadow, echoing the ELI stamp.
      Never apply to the logo itself. */
   .eli-card {

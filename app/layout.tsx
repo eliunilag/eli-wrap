@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { Rye, Space_Grotesk } from "next/font/google";
+import { Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // Space Grotesk: brand body + headline face (open licence).
@@ -10,9 +11,6 @@ const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   display: "swap",
 });
-
-// Rye: Western poster face for the 2026 "new sheriff in town" theme (headlines only, open licence).
-const rye = Rye({ subsets: ["latin"], weight: "400", variable: "--font-western", display: "swap" });
 
 // Nightly: brand display face.
 // ⚠ This is the DEMO file supplied with the brand guidelines. Replace it with a
@@ -36,8 +34,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-NG" className={`${spaceGrotesk.variable} ${nightly.variable} ${rye.variable}`}>
-      <body>{children}</body>
+    <html lang="en-NG" className={`${spaceGrotesk.variable} ${nightly.variable}`}>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: page views + the custom events in lib/analytics.ts.
+            Cookie-free; only collects on Vercel deployments. */}
+        <Analytics />
+      </body>
     </html>
   );
 }

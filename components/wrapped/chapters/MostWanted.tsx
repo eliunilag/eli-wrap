@@ -8,11 +8,15 @@ import { HiddenGear, useSurprise } from "@/lib/surprises";
 import { initials } from "./NewSheriff";
 
 const tilts = [-4, 2, -2];
-const reasons = ["being that girl", "showing up & showing out", "main character energy"];
+const cards = [
+  { bg: "bg-eli-pink", fg: "text-white", disc: "bg-eli-yellow text-eli-charcoal" },
+  { bg: "bg-eli-purple", fg: "text-white", disc: "bg-white text-eli-purple" },
+  { bg: "bg-eli-yellow", fg: "text-eli-charcoal", disc: "bg-eli-pink text-white" },
+];
 
 /**
- * WCW & Volunteer of the Month are back, as Most Wanted posters.
- * Tap a poster to stamp it "Found!".
+ * WCW & Volunteer of the Month are back: one bold card per featured face.
+ * Tap a card to give her a heart.
  */
 export function MostWanted({ spotlight }: { spotlight: Edition["moments"]["spotlight"] }) {
   const [found, setFound] = useState<boolean[]>(() => spotlight.names.map(() => false));
@@ -23,26 +27,26 @@ export function MostWanted({ spotlight }: { spotlight: Edition["moments"]["spotl
     if (latest.current[i]) return;
     latest.current = latest.current.map((f, j) => f || j === i);
     setFound(latest.current);
-    burstAt(el, { kind: "stars", count: 30 });
-    if (latest.current.every(Boolean)) toast("All rounded up! Our featured faces, everybody. 💖");
-    else toast(`${spotlight.names[i]}: found! ⭐`);
+    burstAt(el, { kind: "hearts", count: 30 });
+    if (latest.current.every(Boolean)) toast("Our featured faces, everybody! 💖");
+    else toast(`Love for ${spotlight.names[i]}! 💕`);
   };
 
   return (
     <Chapter
       id="most-wanted"
-      heading="Most wanted."
-      before={<p className="rule eyebrow mb-3 text-eli-pink">WCW & Volunteer of the Month are back</p>}
-      headingClassName="display [--display-size:clamp(2.6rem,7vw,5.2rem)]"
+      heading="WCW & Volunteer of the Month are back."
+      before={<p className="eyebrow mb-4 text-eli-purple">Our featured faces</p>}
+      headingClassName="display max-w-5xl [--display-size:clamp(2.4rem,6.4vw,5.6rem)]"
       innerClassName="items-center text-center"
     >
-      <p className="mt-3 text-lg font-medium sm:text-xl">The faces we featured. Tap a poster when you spot her.</p>
+      <p className="mt-3 text-lg font-medium sm:text-xl">Tap a card to send some love.</p>
 
       <ul className="relative mt-10 grid w-full max-w-4xl gap-8 sm:grid-cols-3">
         <HiddenGear id="wanted" className="-bottom-6 right-[2%]" />
         {spotlight.names.map((name, i) => (
           <li key={name}>
-            <Poster name={name} reason={reasons[i % reasons.length]} tilt={tilts[i % tilts.length]} index={i} found={found[i]} onStamp={(el) => stamp(i, el)} />
+            <Poster name={name} look={cards[i % cards.length]} tilt={tilts[i % tilts.length]} index={i} found={found[i]} onStamp={(el) => stamp(i, el)} />
           </li>
         ))}
       </ul>
@@ -50,8 +54,8 @@ export function MostWanted({ spotlight }: { spotlight: Edition["moments"]["spotl
   );
 }
 
-function Poster({ name, reason, tilt, index, found, onStamp }: {
-  name: string; reason: string; tilt: number; index: number; found: boolean; onStamp: (el: HTMLElement) => void;
+function Poster({ name, look, tilt, index, found, onStamp }: {
+  name: string; look: (typeof cards)[number]; tilt: number; index: number; found: boolean; onStamp: (el: HTMLElement) => void;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
   return (
@@ -59,8 +63,8 @@ function Poster({ name, reason, tilt, index, found, onStamp }: {
       ref={ref}
       type="button"
       onClick={() => ref.current && onStamp(ref.current)}
-      aria-label={`Wanted poster: ${name}${found ? ", found" : ""}`}
-      className="relative mx-auto block w-full max-w-[260px] cursor-pointer border-[3px] border-eli-charcoal bg-[#fff8ec] px-5 pb-5 pt-4 text-eli-charcoal shadow-[4px_4px_0_#242423]"
+      aria-label={`${name}${found ? ", loved" : ""}`}
+      className={`relative mx-auto flex aspect-[3/4] w-full max-w-[260px] cursor-pointer flex-col items-center justify-center rounded-[2rem] p-6 ${look.bg} ${look.fg}`}
       style={{ rotate: tilt }}
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -69,26 +73,21 @@ function Poster({ name, reason, tilt, index, found, onStamp }: {
       whileHover={{ rotate: 0, y: -6 }}
       whileTap={{ scale: 0.96 }}
     >
-      {/* pin */}
-      <span aria-hidden className="absolute left-1/2 top-1.5 size-3 -translate-x-1/2 rounded-full border-2 border-eli-charcoal bg-eli-pink" />
-      <p className="western mt-2 text-4xl tracking-wide">Wanted</p>
-      <div className="mt-3 grid aspect-square w-full place-items-center border-[3px] border-eli-charcoal bg-eli-blush">
-        <span className="western text-6xl text-eli-pink">{initials(name)}</span>
-      </div>
-      <p className="western mt-3 text-3xl">{name}</p>
-      <p className="mt-1 text-sm">For: {reason}</p>
-      <p className="mt-2 border-t-2 border-dashed border-eli-charcoal/40 pt-2 text-xs font-bold uppercase tracking-widest">Reward: our love, forever 💕</p>
+      <span className={`grid aspect-square w-[62%] place-items-center rounded-full text-6xl font-bold tracking-tighter ${look.disc}`}>
+        {initials(name)}
+      </span>
+      <span className="display mt-5 [--display-size:3rem]">{name}</span>
 
       <AnimatePresence>
         {found && (
           <motion.span
             aria-hidden
-            className="western absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 rounded-lg border-4 border-eli-pink px-3 py-1 text-3xl text-eli-pink"
-            initial={{ scale: 2.4, opacity: 0, rotate: -30 }}
-            animate={{ scale: 1, opacity: 0.92, rotate: -14 }}
-            transition={{ type: "spring", stiffness: 500, damping: 18 }}
+            className="absolute -right-3 -top-3 grid size-16 place-items-center rounded-full bg-white text-3xl shadow-lg"
+            initial={{ scale: 0, rotate: -30 }}
+            animate={{ scale: 1, rotate: 12 }}
+            transition={{ type: "spring", stiffness: 500, damping: 16 }}
           >
-            Found!
+            💖
           </motion.span>
         )}
       </AnimatePresence>

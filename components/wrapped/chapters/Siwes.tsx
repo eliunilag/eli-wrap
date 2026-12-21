@@ -22,8 +22,8 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
     <Chapter
       id="siwes"
       heading={`Let's Talk SIWES.`}
-      before={<p className="rule eyebrow mb-3 text-eli-yellow">Town hall · {siwes.month}</p>}
-      headingClassName="display text-white [--display-size:clamp(2.1rem,5.4vw,4.2rem)]"
+      before={<p className="eyebrow mb-4 text-eli-yellow">{siwes.month}</p>}
+      headingClassName="display text-white [--display-size:clamp(3rem,9vw,7.5rem)]"
       innerClassName="items-center text-center"
     >
       <p className="mt-3 text-lg font-medium sm:text-xl">Hosted by ladies who&apos;ve interned at</p>
@@ -38,7 +38,7 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
             whileInView={{ scale: 1, rotate: [-4, 3, -2][i % 3] }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.2 + i * 0.15 }}
-            className="plank western cursor-grab touch-none bg-white px-7 py-2 text-2xl text-eli-charcoal sm:text-3xl"
+            className="cursor-grab touch-none rounded-full bg-white px-7 py-2 text-2xl font-bold tracking-tight text-eli-charcoal sm:text-3xl"
           >
             {c}
           </motion.span>
@@ -76,7 +76,7 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
               burstAt(e.currentTarget, { count: 30 });
               toast("Roll call! 📋");
             }}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-white px-4 py-2 font-bold hover:bg-white hover:text-eli-pink"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-white px-4 py-2 font-bold hover:bg-white hover:text-eli-charcoal"
           >
             <RotateCcw className="size-4" aria-hidden /> Roll call again
           </button>

@@ -6,9 +6,9 @@ import type { Edition, Person } from "@/content/schema";
 import { Chapter, useChapterProgress } from "../primitives/Chapter";
 import { PlaceholderBadge } from "../primitives/PlaceholderBadge";
 import { useMotionPref } from "@/lib/motion-pref";
-import { GoldGearIcon, HiddenGear, useSurprise } from "@/lib/surprises";
+import { HiddenGear, useSurprise } from "@/lib/surprises";
 
-const ringColours = ["#de3054", "#7340ea", "#f1f333", "#ffffff", "#ff9db3"];
+const ringColours = ["#7340ea", "#f1f333", "#23a094", "#ff611e", "#90a8ed", "#ffffff"];
 export const initials = (name: string) =>
   name.replace(/\(.*?\)/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 const isPlaceholderName = (p: Person) => /to come/i.test(p.name);
@@ -29,8 +29,8 @@ export function NewSheriff({ team }: { team: Edition["team"] }) {
       id="new-sheriff"
       pin={reduced || team.video ? undefined : 3.4}
       heading={<Headline />}
-      before={<p className="rule eyebrow mb-3 text-eli-pink">Breaking news</p>}
-      headingClassName="display [--display-size:clamp(2.1rem,5.6vw,4.4rem)]"
+      before={<p className="eyebrow mb-4 text-eli-yellow">Breaking news</p>}
+      headingClassName="display [--display-size:clamp(2.6rem,7vw,5.6rem)]"
       innerClassName="items-center text-center"
     >
       <Subline />
@@ -68,7 +68,7 @@ function Subline() {
   const opacity = useTransform(p, [0.18, 0.3], [0, 1]);
   const y = useTransform(p, [0.18, 0.3], [20, 0]);
   return (
-    <motion.p className="mt-2 text-lg font-medium text-eli-charcoal/80 sm:text-xl" style={{ opacity, y }}>
+    <motion.p className="mt-2 text-lg font-medium sm:text-2xl" style={{ opacity, y }}>
       …and she&apos;s got her pink tablers with her.
     </motion.p>
   );
@@ -105,7 +105,7 @@ function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
         <motion.div
           key={r}
           aria-hidden
-          className="absolute rounded-full border-2 border-dashed border-eli-charcoal/30"
+          className="absolute rounded-full border-2 border-dashed border-white/40"
           style={{ inset: `${50 - r}%`, opacity: reduced ? 1 : ringOpacity }}
         />
       ))}
@@ -116,7 +116,7 @@ function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
         style={reduced ? undefined : { scale: chairScale, rotate: chairRotate }}
         onClick={(e) => {
           burst({ x: e.clientX, y: e.clientY, kind: "stars", count: 40 });
-          toast(yeehaws === 0 ? `Yeehaw! 🤠 Sheriff ${team.chair.name.split(" ")[0]} in the building.` : yeehaws === 1 ? "The sheriff says: get back to work, tablers! ⭐" : "Okay okay, she's busy now. 😄");
+          toast(yeehaws === 0 ? `👑 Madam Chair ${team.chair.name.split(" ")[0]} in the building.` : yeehaws === 1 ? "The Chair says: back to work, pink tablers! 💅🏾" : "Okay okay, she's busy now. 😄");
           setYeehaws((n) => n + 1);
         }}
       >
@@ -199,10 +199,6 @@ function Avatar({ person, colour, big = false }: { person: Person; colour: strin
           </span>
         )}
       </div>
-      {/* Badges: the sheriff's big star; a small one pinned on every tabler */}
-      <GoldGearIcon
-        className={`pointer-events-none absolute drop-shadow-[1px_1px_0_#242423] ${big ? "-right-[4%] top-[2%] w-[30%]" : "-bottom-[6%] -right-[10%] w-[42%]"}`}
-      />
       {big ? (
         <figcaption className="mt-2 whitespace-nowrap rounded-full bg-eli-charcoal px-3 py-1 font-bold leading-tight text-white">
           <span className="block text-sm sm:text-lg">{person.name}</span>

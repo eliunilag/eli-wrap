@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { Edition } from "@/content/schema";
 import { MotionPrefProvider } from "@/lib/motion-pref";
 import { SurpriseProvider } from "@/lib/surprises";
-import { SaloonDoors } from "./SaloonDoors";
+import { Intro } from "./Intro";
 import { useActiveChapter } from "@/lib/useActiveChapter";
 import { trackOnce } from "@/lib/analytics";
 import { ChapterNav } from "./navigation/ChapterNav";
@@ -26,7 +26,7 @@ export function WrappedExperience({ edition }: { edition: Edition }) {
   return (
     <MotionPrefProvider>
       <SurpriseProvider>
-        <SaloonDoors />
+        <Intro />
         <Story edition={edition} />
       </SurpriseProvider>
     </MotionPrefProvider>

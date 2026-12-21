@@ -10,19 +10,19 @@ import { useMotionPref } from "@/lib/motion-pref";
 import { useSurprise } from "@/lib/surprises";
 
 /**
- * The town grew. One town sign at a time: the old population is crossed out and
- * the new one counts up with the visitor's scroll. Tap the number for confetti.
+ * We grew. One platform per screen: the old count is crossed out and the new
+ * one counts up with the visitor's scroll. Tap the number for confetti.
  */
 export function Numbers({ stats }: { year: number; stats: Stat[] }) {
   const { reduced } = useMotionPref();
-  const heading = "The town grew.";
+  const heading = "We grew. Like, a lot.";
 
   if (reduced) {
     return (
       <Chapter id="numbers" heading={heading} innerClassName="items-center text-center">
         <ul className="mt-10 grid w-full max-w-4xl gap-8 sm:grid-cols-3">
           {stats.map((s) => (
-            <li key={s.id} className="plank bg-white px-5 py-6 text-eli-charcoal">
+            <li key={s.id} className="rounded-3xl bg-white/10 px-5 py-6">
               <p className="eyebrow">{s.label}</p>
               <CountUp stat={s} className="display [--display-size:3.2rem]" />
               {s.context && <p className="mt-2 text-sm">{s.context}</p>}
@@ -49,7 +49,7 @@ export function Numbers({ stats }: { year: number; stats: Stat[] }) {
           </li>
         ))}
       </ul>
-      <div aria-hidden className="relative mt-2 h-[min(60dvh,520px)] w-full max-w-3xl">
+      <div aria-hidden className="relative mt-2 h-[min(62dvh,560px)] w-full max-w-3xl">
         {stats.map((s, i) => (
           <Moment key={s.id} stat={s} index={i} count={stats.length} />
         ))}
@@ -91,49 +91,39 @@ function Moment({ stat, index, count }: { stat: Stat; index: number; count: numb
 
   return (
     <motion.div className="absolute inset-0 flex flex-col items-center justify-center" style={{ y, opacity, pointerEvents }}>
-      {stat.lead && <p className="text-lg font-medium sm:text-xl">{stat.lead}</p>}
-
-      {/* Town sign */}
-      <div className="relative mt-3">
-        <div className="plank bg-white px-8 pb-4 pt-5 text-eli-charcoal sm:px-14">
-          <p className="eyebrow">{stat.label}</p>
-          {stat.from !== undefined && (
-            <p className="relative mx-auto mt-2 w-fit text-2xl font-bold text-eli-charcoal/55 sm:text-3xl">
-              {stat.from.toLocaleString("en-NG")}
-              <motion.svg viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute -inset-x-2 top-1/2 h-4 -translate-y-1/2" style={{ opacity: strike }}>
-                <motion.path d="M2 14 C30 4, 60 16, 98 6" fill="none" stroke="#de3054" strokeWidth="5" strokeLinecap="round" style={{ pathLength: strike }} />
-              </motion.svg>
-            </p>
-          )}
-          <motion.p
-            onClick={(e) => {
-              burst({ x: e.clientX, y: e.clientY, count: 70 });
-              toast(stat.from !== undefined && stat.value !== null ? `Yeehaw! ${stat.value - stat.from} new folks in town. 🤠` : "Round of applause! 👏");
-            }}
-            whileTap={{ scale: 0.94 }}
-            className="display cursor-pointer tabular-nums text-eli-pink"
-            style={{ scale, ["--display-size" as string]: "clamp(3.6rem, min(14vw, 14dvh), 8rem)" }}
-          >
-            {text}
-          </motion.p>
-          {isPlaceholder(stat) && <PlaceholderBadge className="mt-1" />}
-        </div>
-        {/* sign posts */}
-        <div aria-hidden className="mx-auto flex w-1/2 justify-between">
-          <span className="block h-10 w-3 border-x-[3px] border-b-[3px] border-eli-charcoal bg-white" />
-          <span className="block h-10 w-3 border-x-[3px] border-b-[3px] border-eli-charcoal bg-white" />
-        </div>
+      <p className="eyebrow text-eli-yellow">{stat.label}</p>
+      {stat.lead && <p className="mt-2 text-lg font-medium sm:text-2xl">{stat.lead}</p>}
+      {stat.from !== undefined && (
+        <p className="relative mt-3 w-fit text-3xl font-bold text-white/60 tabular-nums sm:text-4xl">
+          {stat.from.toLocaleString("en-NG")}
+          <motion.svg viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute -inset-x-2 top-1/2 h-4 -translate-y-1/2" style={{ opacity: strike }}>
+            <motion.path d="M2 14 C30 4, 60 16, 98 6" fill="none" stroke="#f1f333" strokeWidth="6" strokeLinecap="round" style={{ pathLength: strike }} />
+          </motion.svg>
+        </p>
+      )}
+      <div className="relative">
+        <motion.p
+          onClick={(e) => {
+            burst({ x: e.clientX, y: e.clientY, count: 70 });
+            toast(stat.from !== undefined && stat.value !== null ? `Ding! 💬 ${stat.value - stat.from} new faces.` : "Round of applause! 👏");
+          }}
+          whileTap={{ scale: 0.94 }}
+          className="display cursor-pointer tabular-nums text-eli-yellow"
+          style={{ scale, ["--display-size" as string]: "clamp(5rem, min(26vw, 26dvh), 15rem)" }}
+        >
+          {text}
+        </motion.p>
         {pct >= 20 && (
           <motion.span
-            className="western absolute -right-3 -top-5 rotate-12 rounded-full border-[3px] border-eli-charcoal bg-eli-yellow px-3 py-1.5 text-xl text-eli-charcoal sm:-right-10 sm:text-2xl"
+            className="absolute -right-4 -top-2 rotate-12 rounded-full bg-eli-pink px-4 py-2 text-xl font-bold text-white sm:-right-12 sm:text-3xl"
             style={{ opacity: stampOpacity, scale: stampScale }}
           >
             +{pct}%
           </motion.span>
         )}
       </div>
-
-      {stat.context && <p className="mt-2 max-w-md text-lg font-medium sm:text-xl">{stat.context}</p>}
+      {isPlaceholder(stat) && <PlaceholderBadge className="mt-1" />}
+      {stat.context && <p className="mt-2 max-w-md text-lg font-medium sm:text-2xl">{stat.context}</p>}
     </motion.div>
   );
 }

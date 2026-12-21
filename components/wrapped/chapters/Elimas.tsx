@@ -22,9 +22,9 @@ export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
     { big: `${elimas.gifts}+`, small: "gifts", paper: "bg-eli-pink", ribbon: "bg-eli-yellow" },
     { big: String(elimas.sponsors), small: "sponsors", paper: "bg-eli-purple", ribbon: "bg-eli-yellow" },
     { small: "🎄", paper: "bg-eli-purple", ribbon: "bg-eli-pink" },
-    { big: String(elimas.girls), small: "girls came", paper: "bg-eli-yellow", ribbon: "bg-eli-pink" },
+    { big: String(elimas.girls), small: "girls came", paper: "bg-white", ribbon: "bg-eli-pink" },
     { small: "Christmas came early 🎅🏾", paper: "bg-white", ribbon: "bg-eli-purple" },
-    { big: elimas.giftsEach, small: "gifts each. Every girl won!", paper: "bg-eli-yellow", ribbon: "bg-eli-purple" },
+    { big: elimas.giftsEach, small: "gifts each. Every girl won!", paper: "bg-eli-teal", ribbon: "bg-eli-yellow" },
     { small: "Thank you, sponsors! 💕", paper: "bg-white", ribbon: "bg-eli-pink" },
     { small: "A first for ELI ✨", paper: "bg-eli-pink", ribbon: "bg-eli-teal" },
   ];
@@ -52,13 +52,13 @@ export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
   return (
     <Chapter
       id="elimas"
-      heading="The town's first ELiMAS."
-      before={<p className="rule eyebrow mb-3 text-eli-pink">A first since ELI began</p>}
-      headingClassName="display [--display-size:clamp(2.1rem,5.4vw,4.2rem)]"
+      heading="ELiMAS."
+      before={<p className="eyebrow mb-4 text-eli-purple">A first since ELI began</p>}
+      headingClassName="display [--display-size:clamp(3.4rem,12vw,10rem)]"
       innerClassName="items-center text-center"
     >
       <HiddenGear id="elimas" className="right-[5%] top-[18%]" />
-      <p className="mt-3 text-lg font-medium sm:text-xl">Presents for every girl in town. Go on, open them.</p>
+      <p className="mt-3 text-lg font-medium sm:text-xl">Presents for every girl. Go on, open them.</p>
       <p className="mt-1 text-sm font-medium text-eli-charcoal/60" aria-live="polite">
         {count === 0 ? "Tap a present 👇" : `${count} of ${gifts.length} opened`}
       </p>

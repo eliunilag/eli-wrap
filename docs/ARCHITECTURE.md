@@ -77,15 +77,15 @@ ELI WRAP/
 ├── components/wrapped/
 │   ├── WrappedExperience.tsx       # story engine: renders chapters, provides context
 │   ├── chapters/
-│   │   ├── Opening.tsx             # movie-poster title: "ELI Wrapped 2026"
-│   │   ├── NewSheriff.tsx          # the Chair + her badged pink tablers in orbit
-│   │   ├── Numbers.tsx             # "The town grew": town-sign population counters
+│   │   ├── Opening.tsx             # "ELI Wrapped: 100 days." with a day counter
+│   │   ├── NewSheriff.tsx          # the Chair + her pink tablers in orbit
+│   │   ├── Numbers.tsx             # "We grew": huge before/after counters
 │   │   ├── Elimas.tsx              # the first ELiMAS presents
-│   │   ├── Siwes.tsx               # town hall: Let's Talk SIWES
-│   │   ├── MostWanted.tsx          # WCW & Volunteer of the Month posters
-│   │   ├── PadBank.tsx             # the town bank = ELI Pad Bank
-│   │   └── Finale.tsx              # ride into 2027
-│   ├── SaloonDoors.tsx             # the way in: push the saloon doors open
+│   │   ├── Siwes.tsx               # Let's Talk SIWES
+│   │   ├── MostWanted.tsx          # WCW & Volunteer of the Month cards
+│   │   ├── PadBank.tsx             # the ELI Pad Bank jar of hearts
+│   │   └── Finale.tsx              # see you in 2027
+│   ├── Intro.tsx                   # the way in: "Your 100 days are ready"
 │   ├── navigation/
 │   │   ├── ProgressBar.tsx
 │   │   ├── ChapterNav.tsx          # Prev / Next / "03 / 11"
@@ -564,15 +564,15 @@ No component code needs to change unless a new chapter type is wanted.
 7. **Nightly font licence:** only `Nightydemo.otf` was supplied. Who can buy or provide the licensed web font?
 8. **Leadership titles:** the guidelines use *Chair* / *Vice Chair* (not President). Confirm the official 2026 titles for the people chapter.
 
-## 2026 theme: pink cowgirl Western (decided 21 Dec 2026)
+## Scope and style (decided by the Chair, 21 Dec 2026)
 
-The Chair's "a new sheriff is in town" line is the spine of the story:
-walk through the saloon doors into ELI Town → the new sheriff takes office and
-badges her pink tablers → the town grew → what went down (ELiMAS, SIWES town
-hall, Most Wanted, the Pad Bank) → ride off into 2027.
-
-- Headlines: Rye (Google Fonts, open licence), centred, calm sizes. Body: Space Grotesk.
-- Colours stay ELI brand: pink and blush (#FFE8EE, a tint of brand pink) alternate,
-  with night-sky charcoal/purple bookends. Yellow is the accent (sheriff stars).
-- The hidden-collectible hunt uses sheriff stars; finding all five makes you an "Honorary Deputy".
-
+- **Scope:** a 100-day wrap of the new exec's first session, October to December 2026.
+  Not a year wrap and not a history of ELI.
+- **Style:** Spotify Wrapped. One bold brand colour per screen, huge Space Grotesk
+  type, short punchy lines, and something to tap on every screen.
+  A Western "sheriff" theme was tried and dropped ("it's giving Halloween").
+  The Chair's line "a new sheriff is in town" stays as copy only.
+- **Story:** intro ("Your 100 days are ready") → 100 days title → the Chair and her
+  pink tablers → we grew → ELiMAS → Let's Talk SIWES → WCW & Volunteer of the Month →
+  the ELI Pad Bank → see you in 2027.
+- **Analytics:** Vercel Web Analytics (`<Analytics />` in app/layout.tsx; custom events via lib/analytics.ts).

@@ -18,7 +18,6 @@ export const themeColor: Record<Theme, string> = {
   periwinkle: "var(--color-eli-periwinkle)",
   orange: "var(--color-eli-orange)",
   teal: "var(--color-eli-teal)",
-  blush: "var(--color-eli-blush)",
 };
 
 /**
