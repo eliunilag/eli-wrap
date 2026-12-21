@@ -326,7 +326,7 @@ function Prize({ onClose }: { onClose: () => void }) {
           <GoldGearIcon className="size-full" />
         </motion.div>
         <p className="eyebrow mt-4 text-eli-yellow">All 5 found</p>
-        <h2 id="prize-title" className="mt-2 text-3xl font-bold leading-tight">Certified ELI Gear Hunter</h2>
+        <h2 id="prize-title" className="mt-2 text-3xl font-bold leading-tight">Certified ELi Gear Hunter</h2>
         <p className="mt-3 text-lg">You found every hidden golden gear. That&apos;s real engineering attention to detail.</p>
       </motion.div>
     </motion.div>

@@ -3,79 +3,16 @@
 import { useRef, useState } from "react";
 import { motion, useAnimationFrame, useInView, useMotionValue, useTransform, type MotionValue } from "motion/react";
 import type { Edition, Person } from "@/content/schema";
-import { Chapter, useChapterProgress } from "../primitives/Chapter";
-import { PlaceholderBadge } from "../primitives/PlaceholderBadge";
-import { useMotionPref } from "@/lib/motion-pref";
-import { HiddenGear, useSurprise } from "@/lib/surprises";
+import { sfx } from "@/lib/sound";
+import { useScreenProgress } from "./progress";
+import { useSurprise } from "@/lib/surprises";
 
 const ringColours = ["#7340ea", "#f1f333", "#23a094", "#ff611e", "#90a8ed", "#ffffff"];
 export const initials = (name: string) =>
   name.replace(/\(.*?\)/g, "").split(/[\s-]+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-const isPlaceholderName = (p: Person) => /to come/i.test(p.name);
 
-/**
- * "A new sheriff is in town." The new Chair lands in the centre, then her
- * executives (the pink tablers) fly in and circle around her: team leads on the
- * inner ring, deputies on the outer ring turning the other way. Scroll drives the
- * entrance; the rings keep turning on their own, faster while the visitor scrolls.
- * If ELI produces its own motion video (team.video), it plays here instead.
- */
-export function NewSheriff({ team }: { team: Edition["team"] }) {
-  const { reduced } = useMotionPref();
-  const placeholder = isPlaceholderName(team.chair) || team.tablers.some(isPlaceholderName);
-
-  return (
-    <Chapter
-      id="new-sheriff"
-      pin={reduced || team.video ? undefined : 3.4}
-      heading={<Headline />}
-      before={<p className="eyebrow mb-4 text-eli-yellow">Breaking news</p>}
-      headingClassName="display [--display-size:clamp(2.6rem,7vw,5.6rem)]"
-      innerClassName="items-center text-center"
-    >
-      <Subline />
-      <HiddenGear id="sheriff" className="bottom-[12%] left-[6%]" />
-      {placeholder && <PlaceholderBadge className="mt-3" label="Names & photos to come" />}
-      <ul className="sr-only">
-        <li>{team.chair.name}, {team.chair.role}</li>
-        {team.tablers.map((t, i) => <li key={i}>{t.name}, {t.role}</li>)}
-      </ul>
-      {team.video ? (
-        <video
-          className="eli-card mt-8 aspect-video w-full max-w-4xl bg-eli-charcoal object-cover"
-          src={team.video.src}
-          poster={team.video.poster}
-          muted
-          loop
-          playsInline
-          autoPlay={!reduced}
-          controls={reduced}
-          aria-label={`Video: ${team.chair.name} and the ELI executives`}
-        />
-      ) : (
-        <Orbit team={team} reduced={reduced} />
-      )}
-    </Chapter>
-  );
-}
-
-function Headline() {
-  return <span className="block">A new sheriff is in town.</span>;
-}
-
-function Subline() {
-  const p = useChapterProgress();
-  const opacity = useTransform(p, [0.18, 0.3], [0, 1]);
-  const y = useTransform(p, [0.18, 0.3], [20, 0]);
-  return (
-    <motion.p className="mt-2 text-lg font-medium sm:text-2xl" style={{ opacity, y }}>
-      …and she&apos;s got her pink tablers with her.
-    </motion.p>
-  );
-}
-
-function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
-  const p = useChapterProgress();
+export function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
+  const p = useScreenProgress();
   const leads = team.tablers.filter((t) => !t.deputy);
   const deputies = team.tablers.filter((t) => t.deputy);
 
@@ -100,7 +37,7 @@ function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
   const [yeehaws, setYeehaws] = useState(0);
 
   return (
-    <div ref={stage} className="relative mt-4 aspect-square w-[min(90vw,56dvh)]">
+    <div ref={stage} data-interactive className="relative aspect-square w-[min(86vw,400px,50dvh)]">
       {[31, 46].map((r) => (
         <motion.div
           key={r}
@@ -115,6 +52,7 @@ function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
         className="absolute left-1/2 top-1/2 z-10 w-[30%] -translate-x-1/2 -translate-y-1/2 cursor-pointer"
         style={reduced ? undefined : { scale: chairScale, rotate: chairRotate }}
         onClick={(e) => {
+          sfx.win();
           burst({ x: e.clientX, y: e.clientY, kind: "stars", count: 40 });
           toast(yeehaws === 0 ? `👑 Madam Chair ${team.chair.name.split(" ")[0]} in the building.` : yeehaws === 1 ? "The Chair says: back to work, pink tablers! 💅🏾" : "Okay okay, she's busy now. 😄");
           setYeehaws((n) => n + 1);
@@ -173,6 +111,7 @@ function Tabler({
         whileTap={{ scale: 1.15, rotate: 20 }}
         transition={{ type: "spring", stiffness: 400, damping: 18 }}
         onClick={(e) => {
+          sfx.pop();
           burst({ x: e.clientX, y: e.clientY, kind: "hearts", count: 12 });
           toast(`${person.name} · ${person.role} 💖`);
         }}

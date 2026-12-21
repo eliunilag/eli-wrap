@@ -18,16 +18,16 @@ const slot = (alt: string): Photo => ({ src: "", alt, consent: "pending" });
 const team = (slug: string, name: string): Photo => ({
   src: `/wrapped/team/${slug}`,
   alt: `Portrait of ${name}`,
-  consent: "cleared", // supplied by ELI for this purpose
+  consent: "cleared", // supplied by ELi for this purpose
 });
 
 export const edition2026: Edition = {
   year: 2026,
   // Scope (Chair, 21 Dec 2026): a 100-day wrap of the new exec's first session,
   // October to December 2026, not a wrap of the whole year.
-  title: "ELI Wrapped: 100 Days",
+  title: "ELi Wrapped: 100 Days",
   tagline: "The new sheriff's first 100 days, October to December 2026.",
-  intro: ["100 days. One new sheriff. Her pink tablers.", "This is how ELI showed up, October to December 2026."],
+  intro: ["100 days. One new sheriff. Her pink tablers.", "This is how ELi showed up, October to December 2026."],
 
   identity: {
     pillars: [
@@ -36,9 +36,9 @@ export const edition2026: Edition = {
       { title: "We build.", text: "Developing technical and professional skills for the future." },
     ],
     vision:
-      "ELI envisions a world where women in engineering thrive, celebrated for their achievements, and where gender equality is the norm.",
+      "ELi envisions a world where women in engineering thrive, celebrated for their achievements, and where gender equality is the norm.",
     mission:
-      "ELI's platform is where empowerment happens: where individuals come together to connect, collaborate, and gain the context needed to work toward shared goals.",
+      "ELi's platform is where empowerment happens: where individuals come together to connect, collaborate, and gain the context needed to work toward shared goals.",
   },
 
   stats: [
@@ -67,10 +67,10 @@ export const edition2026: Edition = {
       label: "TikTok followers",
       lead: "And on TikTok, from",
       from: 89,
-      value: 136,
+      value: 137,
       context: "…passing 1,000 likes. 💃🏾",
       status: "verified",
-      source: "Chair's update to the team, 18 Dec 2026",
+      source: "Chair's update to the team, 18 Dec 2026; follower count updated to 137 by ELi, 21 Dec 2026",
     },
   ],
 
@@ -160,7 +160,7 @@ export const edition2026: Edition = {
   outreach: {
     headline: "The future doesn't start at the university gates.",
     story:
-      "ELI took menstrual hygiene education and STEM encouragement to secondary school girls, because the next generation of women engineers is already sitting in classrooms today.",
+      "ELi took menstrual hygiene education and STEM encouragement to secondary school girls, because the next generation of women engineers is already sitting in classrooms today.",
     points: [
       "Menstrual hygiene education",
       "Menstrual products distributed",
@@ -174,7 +174,7 @@ export const edition2026: Edition = {
         suffix: "+",
         context: "Eletu Odibo Senior High School",
         status: "placeholder",
-        source: "Outreach account in the ELI About document",
+        source: "Outreach account in the ELi About document",
       },
       pending("outreach-products", "Menstrual products distributed"),
       pending("outreach-schools", "Schools visited"),
@@ -241,7 +241,51 @@ export const edition2026: Edition = {
   moments: {
     elimas: { gifts: 300, sponsors: 18, girls: 120, giftsEach: "2–3" },
     siwes: { month: "November", companies: ["Bloomberg", "MTN", "Shell"], registrations: 100, attendance: 65 },
-    spotlight: { names: ["Dara", "Oma", "Moyin"] },
+    // Source: ELi's own posts on @eliunilag, supplied by the web team, 21 Dec 2026.
+    october: [
+      {
+        id: "independence-day",
+        tag: "1 October",
+        title: "Happy Independence Day!",
+        caption: "We celebrated the women whose courage, vision and achievements shaped our nation. And it was a new month!",
+        image: "/wrapped/posts/independence-day",
+        alt: "ELi's Independence Day post: a map of Nigeria made of portraits of celebrated Nigerian women, with \"Happy Independence Day & Happy New Month!\"",
+      },
+      {
+        id: "girl-child-day",
+        tag: "11 October",
+        title: "International Day of the Girl Child",
+        caption: "Every girl deserves the opportunity to learn, lead, dream and thrive.",
+        image: "/wrapped/posts/girl-child-day",
+        alt: "ELi's post for the International Day of the Girl Child, with an illustration of many girls and women.",
+      },
+      {
+        id: "wcw-october",
+        tag: "Woman Crush Wednesday",
+        title: "Obiamaka Agbazue",
+        caption: "Electrical & Electronics Engineering, former ELi Vice Chairperson (Communications), now Chairperson of PAADC 9.0, and an award-winning chess player.",
+        image: "/wrapped/posts/wcw-october-obiamaka",
+        alt: "ELi's October Woman Crush Wednesday post featuring Obiamaka Agbazue.",
+      },
+    ],
+    november: [
+      {
+        id: "wcw-november",
+        tag: "Woman Crush Wednesday",
+        title: "Moyinoluwa Ajibola",
+        caption: "Vice President of ULES, Systems Engineering student, and ELi's Quality Control Lead in ELi 3.0.",
+        image: "/wrapped/posts/wcw-november-moyinoluwa",
+        alt: "ELi's November Woman Crush Wednesday post featuring Moyinoluwa Ajibola.",
+      },
+      {
+        id: "votm-november",
+        tag: "Volunteer of the Month",
+        title: "Darasimi Obayemi",
+        caption: "Content Team Lead. Thank you for everything you do! 💕",
+        image: "/wrapped/posts/votm-november-darasimi",
+        alt: "ELi's November Volunteer of the Month post featuring Darasimi Obayemi, Content Team Lead.",
+      },
+    ],
     padBank: { partner: "ULES" },
   },
 
@@ -250,7 +294,7 @@ export const edition2026: Edition = {
     lines: ["We grew.", "We showed up.", "We're just getting started."],
     turn: "2027, we can't wait to see what you've got for us.",
     closing: "Be there, girlies. 💕",
-    signoff: "This is ELI.",
+    signoff: "This is ELi.",
   },
 
 };

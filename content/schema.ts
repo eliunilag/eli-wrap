@@ -121,12 +121,28 @@ export type Edition = {
   people: Person[];
   partners: Partner[];
   social: SocialPlatform[];
-  /** The Chair's highlights (her update of 18 Dec 2026). */
+  /** The Chair's highlights (her update of 18 Dec 2026) and the posts of each month. */
   moments: {
     elimas: { gifts: number; sponsors: number; girls: number; giftsEach: string };
     siwes: { month: string; companies: string[]; registrations: number; attendance: number };
-    spotlight: { names: string[] };
+    /** ELi's own social posts for a month, shown as a swipeable deck. */
+    october: Post[];
+    /** November features (SIWES has its own chapter). */
+    november: Post[];
     padBank: { partner: string };
   };
   finale: { kicker: string; lines: string[]; turn: string; closing: string; signoff: string };
+};
+
+/** One of ELi's published social posts (already public on @eliunilag). */
+export type Post = {
+  id: string;
+  /** Small label, e.g. "Woman Crush Wednesday" or "1 October". */
+  tag: string;
+  title: string;
+  /** One or two short lines, taken from the post itself. */
+  caption: string;
+  /** /wrapped/posts/<name>, built by `npm run images` from media-src/posts. */
+  image: string;
+  alt: string;
 };
