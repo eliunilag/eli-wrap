@@ -5,13 +5,18 @@
  *                               so placeholder figures, unconfirmed partners or
  *                               photos without consent can never be published.
  *   npm run build:preview    → builds anyway (for internal review only)
+ *
+ * On Vercel, preview deployments (branches and pull requests, VERCEL_ENV=preview)
+ * only report, so the team can review a live link. Production stays strict.
  */
 import { edition2026 } from "../content/editions/2026";
 import { brand } from "../content/brand";
 import type { Photo, Stat } from "../content/schema";
 import { isPlaceholder } from "../content/helpers";
 
-const strict = process.argv.includes("--strict");
+const isVercelPreview = process.env.VERCEL_ENV === "preview";
+const strict = process.argv.includes("--strict") && !isVercelPreview;
+if (isVercelPreview) console.log("Vercel preview deployment: reporting only, not blocking.\n");
 const problems: string[] = [];
 const add = (where: string, what: string) => problems.push(`${where}: ${what}`);
 
