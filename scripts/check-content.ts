@@ -6,8 +6,10 @@
  *                               photos without consent can never be published.
  *   npm run build:preview    → builds anyway (for internal review only)
  *
- * On Vercel, preview deployments (branches and pull requests, VERCEL_ENV=preview)
- * only report, so the team can review a live link. Production stays strict.
+ * Vercel runs `npm run build:preview` (see vercel.json): the site went live on
+ * 21 Dec 2026 at the Chair's team's request before every item was verified.
+ * The build log still lists what is unverified. To make production strict again,
+ * set "buildCommand" in vercel.json back to "npm run build".
  */
 import { edition2026 } from "../content/editions/2026";
 import { brand } from "../content/brand";
