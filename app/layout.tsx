@@ -23,7 +23,7 @@ const nightly = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://eliunilag.com"),
-  title: "ELI Wrapped",
+  title: "ELi Wrapped",
   description: "Engineering Ladies Initiative, University of Lagos.",
   icons: { icon: "/wrapped/branding/logo/stamp-pink.svg" },
 };

@@ -3,7 +3,7 @@
  */
 export const brand = {
   name: "Engineering Ladies Initiative",
-  short: "ELI",
+  short: "ELi",
   university: "University of Lagos",
   site: "https://eliunilag.com",
   // ⚠ OPEN QUESTION: the brief uses @eliunilag; the brand guidelines show _eliofficial.

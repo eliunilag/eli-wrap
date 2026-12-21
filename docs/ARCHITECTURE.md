@@ -10,7 +10,7 @@ Route: `/wrapped-2026` · Status: planning · Last updated: 19 Dec 2026
 | Decision | Choice |
 | --- | --- |
 | Feel | Hybrid: bold Wrapped-style visuals with elegant storytelling, **within the ELI Brand Guidelines** (see §9) |
-| Navigation | Scroll-driven, plus Next/Previous and a chapter menu |
+| Navigation | **Tap-through stories** (changed 21 Dec 2026, see the last section). The scroll-driven design in §1, §3 and §5 is superseded. |
 | Audience | Everyone: members, alumni, prospective members, partners, sponsors, public |
 | Period | **2026 only.** Changed 19 Dec 2026 at the Chair's request ("it turned into a biography"): the history and identity chapters were removed, and so was the All-time toggle. Sections below that mention history are superseded. |
 | Codebase | New Next.js app in this folder, built so `/wrapped-2026` can be moved into the main ELI site later |
@@ -82,7 +82,7 @@ ELI WRAP/
 │   │   ├── Numbers.tsx             # "We grew": huge before/after counters
 │   │   ├── Elimas.tsx              # the first ELiMAS presents
 │   │   ├── Siwes.tsx               # Let's Talk SIWES
-│   │   ├── MostWanted.tsx          # WCW & Volunteer of the Month cards
+│   │   ├── Months.tsx              # October posts deck; November WCW & Volunteer of the Month
 │   │   ├── PadBank.tsx             # the ELI Pad Bank jar of hearts
 │   │   └── Finale.tsx              # see you in 2027
 │   ├── Intro.tsx                   # the way in: "Your 100 days are ready"
@@ -572,7 +572,41 @@ No component code needs to change unless a new chapter type is wanted.
   type, short punchy lines, and something to tap on every screen.
   A Western "sheriff" theme was tried and dropped ("it's giving Halloween").
   The Chair's line "a new sheriff is in town" stays as copy only.
-- **Story:** intro ("Your 100 days are ready") → 100 days title → the Chair and her
-  pink tablers → we grew → ELiMAS → Let's Talk SIWES → WCW & Volunteer of the Month →
-  the ELI Pad Bank → see you in 2027.
+- **Story:** intro → 100 days title → the Chair and her pink tablers → we grew → then month by month:
+  **October** (Independence Day, Day of the Girl Child, WCW: Obiamaka Agbazue, as a deck of ELi's own posts) →
+  **November** (Let's Talk SIWES; WCW: Moyinoluwa Ajibola; Volunteer of the Month: Darasimi Obayemi) →
+  **December** (ELiMAS, the ELi Pad Bank) → see you in 2027. Posts live in media-src/posts and are built by `npm run images`.
 - **Analytics:** Vercel Web Analytics (`<Analytics />` in app/layout.tsx; custom events via lib/analytics.ts).
+
+## Tap-through stories and sound (21 Dec 2026)
+
+The Chair asked for an interactive session you tap through, not a long scroll, with one idea per screen, so no screen reads as bulky. Each month opens with its own "Welcome to …" screen.
+
+**Files**
+
+```
+components/wrapped/
+├── WrappedExperience.tsx   # builds the screen list, renders <Story>
+└── story/
+    ├── Story.tsx           # the player: tap zones, progress bars, mute, keyboard, URL hash
+    ├── screens.tsx         # every screen, in order (buildScreens(edition))
+    ├── progress.ts         # ScreenProgress: a 0→1 value per screen for entrance animations
+    ├── Orbit.tsx           # the Chair + pink tablers orbit
+    └── Gifts.tsx           # the ELiMAS presents
+lib/sound.ts                # synthesised sound effects (Web Audio API) + mute setting
+```
+
+**Order (23 screens):** start → title (100-day counter) → "A new sheriff is in town" → team orbit → "We grew" → WhatsApp → Instagram → TikTok → *Welcome to October* → Independence Day → WCW Obiamaka → Girl Child Day → *Welcome to November* → Let's Talk SIWES → SIWES turnout → Volunteer of the Month → WCW Moyinoluwa → *Welcome to December* → ELiMAS → open the presents → ELi Pad Bank → fill the jar → "that's just the first 100 days" → "Be there, girlies."
+
+**How it works**
+
+- Tap the right 70% of the screen (or →, Space, Enter) for the next screen; the left 30% (or ←) to go back. Taps on buttons, links and anything marked `data-interactive` (presents, faces, stickers, the big numbers) never change the screen.
+- Progress bars at the top: one bar per part (intro, team, growth, October, November, December, end), filling as you go through that part's screens.
+- No auto-advance: everyone reads at their own pace. A "Tap to continue" pill appears on the first screens and on interactive ones after a few idle seconds.
+- The URL hash follows the screen (`#november-siwes`), so a link opens on that screen. Every screen view is sent to Vercel Analytics as `chapter_view`.
+- On big screens the story sits in a phone-sized frame with arrow buttons either side.
+- Screen readers hear each screen's label through a polite live region.
+
+**Sound.** All effects are generated in the browser (no audio files, nothing to license): a soft tick for next, a falling tick for back, a whoosh and chord for each new month, a rising "ding" when a number lands, pops for presents and hearts, and a sparkle for celebrations. Sound starts after the first tap (browser rule) and the speaker button mutes it; the choice is remembered (`localStorage` key `eli-wrapped-muted`). A music track could be added later if ELi has one it owns the rights to.
+
+**Adding or reordering a screen:** edit the list at the bottom of `story/screens.tsx`. Each entry has an `id` (for the URL), a `part` (which progress bar), a `theme` (one brand colour) and a `render` function.

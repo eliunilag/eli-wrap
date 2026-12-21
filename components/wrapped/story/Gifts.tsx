@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import type { Edition } from "@/content/schema";
-import { Chapter } from "../primitives/Chapter";
+import { sfx } from "@/lib/sound";
 import { HiddenGear, useSurprise } from "@/lib/surprises";
 import { track } from "@/lib/analytics";
 
@@ -17,7 +17,7 @@ type Gift = { big?: string; small: string; paper: string; ribbon: string };
  * ELiMAS: a pile of presents. Tap each one to open it; the facts are inside.
  * Very little text on screen until the visitor plays.
  */
-export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
+export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
   const gifts: Gift[] = [
     { big: `${elimas.gifts}+`, small: "gifts", paper: "bg-eli-pink", ribbon: "bg-eli-yellow" },
     { big: String(elimas.sponsors), small: "sponsors", paper: "bg-eli-purple", ribbon: "bg-eli-yellow" },
@@ -26,7 +26,8 @@ export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
     { small: "Christmas came early 🎅🏾", paper: "bg-white", ribbon: "bg-eli-purple" },
     { big: elimas.giftsEach, small: "gifts each. Every girl won!", paper: "bg-eli-teal", ribbon: "bg-eli-yellow" },
     { small: "Thank you, sponsors! 💕", paper: "bg-white", ribbon: "bg-eli-pink" },
-    { small: "A first for ELI ✨", paper: "bg-eli-pink", ribbon: "bg-eli-teal" },
+    { small: "A first for ELi ✨", paper: "bg-eli-pink", ribbon: "bg-eli-teal" },
+    { small: "Made with love 💕", paper: "bg-eli-purple", ribbon: "bg-white" },
   ];
   const [opened, setOpened] = useState<boolean[]>(() => gifts.map(() => false));
   const { burst, toast } = useSurprise();
@@ -38,11 +39,13 @@ export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
     const next = latest.current.map((o, j) => o || j === i);
     latest.current = next;
     setOpened(next);
+    sfx.pop();
     const r = el.getBoundingClientRect();
     burst({ x: r.left + r.width / 2, y: r.top + r.height / 3, count: 40 });
     track("surprise", { what: "elimas_gift" });
     if (next.every(Boolean)) {
       setTimeout(() => {
+        sfx.win();
         burst({ x: innerWidth / 2, y: innerHeight / 2, count: 180, power: 1.5 });
         toast("You opened them all! Merry ELiMAS! 🎄");
       }, 400);
@@ -50,27 +53,20 @@ export function Elimas({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
   };
 
   return (
-    <Chapter
-      id="elimas"
-      heading="ELiMAS."
-      before={<p className="eyebrow mb-4 text-eli-purple">A first since ELI began</p>}
-      headingClassName="display [--display-size:clamp(3.4rem,12vw,10rem)]"
-      innerClassName="items-center text-center"
-    >
-      <HiddenGear id="elimas" className="right-[5%] top-[18%]" />
-      <p className="mt-3 text-lg font-medium sm:text-xl">Presents for every girl. Go on, open them.</p>
+    <>
+      <HiddenGear id="elimas" className="right-[4%] top-[0%]" />
+      <p className="text-2xl font-bold">Go on, open them 🎁</p>
       <p className="mt-1 text-sm font-medium text-eli-charcoal/60" aria-live="polite">
-        {count === 0 ? "Tap a present 👇" : `${count} of ${gifts.length} opened`}
+        {count === 0 ? "Tap a present" : `${count} of ${gifts.length} opened`}
       </p>
-
-      <ul className="mt-8 grid w-full max-w-4xl grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-4 sm:gap-x-6">
+      <ul data-interactive className="mt-6 grid w-full grid-cols-3 gap-x-3 gap-y-5">
         {gifts.map((g, i) => (
           <li key={i}>
             <Present gift={g} index={i} opened={opened[i]} onOpen={(el) => open(i, el)} />
           </li>
         ))}
       </ul>
-    </Chapter>
+    </>
   );
 }
 
@@ -107,8 +103,8 @@ function Present({ gift, index, opened, onOpen }: { gift: Gift; index: number; o
               transition={{ type: "spring", stiffness: 260, damping: 18 }}
               className={`absolute inset-0 flex flex-col items-center justify-center p-2 text-center ${gift.paper} ${dark ? "text-white" : "text-eli-charcoal"}`}
             >
-              {gift.big && <span className="text-[clamp(2rem,7vw,3.6rem)] font-bold leading-none tracking-tight">{gift.big}</span>}
-              <span className={`${gift.big ? "mt-1 text-sm sm:text-base" : "text-lg sm:text-xl"} font-bold leading-tight`}>{gift.small}</span>
+              {gift.big && <span className="text-[clamp(1.5rem,7vw,2.2rem)] font-bold leading-none tracking-tight">{gift.big}</span>}
+              <span className={`${gift.big ? "mt-0.5 text-xs" : "text-sm"} font-bold leading-tight`}>{gift.small}</span>
             </motion.div>
           )}
         </AnimatePresence>

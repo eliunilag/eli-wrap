@@ -59,7 +59,7 @@ body {
   .display {
     font-family: var(--font-sans);
     font-weight: 700;
-    font-size: max(50px, var(--display-size, clamp(3rem, 10vw, 9rem)));
+    font-size: max(36px, var(--display-size, clamp(3rem, 10vw, 9rem)));
     line-height: 0.9;
     letter-spacing: -0.05em;
   }

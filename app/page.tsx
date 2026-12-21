@@ -9,7 +9,7 @@ export default function Home() {
         <img src="/wrapped/branding/logo/horizontal.svg" alt="Engineering Ladies Initiative" width={260} />
         <p className="mt-6">Development preview</p>
         <Link href="/wrapped-2026/" className="headline mt-2 block underline decoration-eli-pink">
-          ELI Wrapped: 100 Days →
+          ELi Wrapped: 100 Days →
         </Link>
       </div>
     </main>
