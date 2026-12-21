@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Original, unoptimised photos from Google Drive. Never committed:
+# they may contain faces of minors and GPS EXIF data.
+media-src/
+
+.env*
+.DS_Store
+Thumbs.db
+
+# Local Claude Code settings
+.claude/settings.local.json

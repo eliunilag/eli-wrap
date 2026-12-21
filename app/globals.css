@@ -1,0 +1,118 @@
+@import "tailwindcss";
+
+/* ELI Brand Guidelines: colour palette (source of truth: Brand Guidelines/Brand Colors.png) */
+@theme {
+  --color-eli-pink: #de3054;       /* primary */
+  --color-eli-purple: #7340ea;     /* secondary */
+  --color-eli-teal: #23a094;
+  --color-eli-yellow: #f1f333;
+  --color-eli-orange: #ff611e;
+  --color-eli-periwinkle: #90a8ed;
+  --color-eli-charcoal: #242423;
+  --color-eli-white: #ffffff;
+
+  --font-display: var(--font-nightly), var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+@layer base {
+/* Chapter themes. Text pairings follow the brand rule (white only on pink/purple)
+     and WCAG AA contrast; see docs/ARCHITECTURE.md §9. */
+  .theme-pink       { --bg: var(--color-eli-pink);       --fg: #fff; --accent: var(--color-eli-yellow); }
+  .theme-purple     { --bg: var(--color-eli-purple);     --fg: #fff; --accent: var(--color-eli-yellow); }
+  .theme-charcoal   { --bg: var(--color-eli-charcoal);   --fg: #fff; --accent: var(--color-eli-yellow); }
+  .theme-white      { --bg: #fff;                        --fg: var(--color-eli-charcoal); --accent: var(--color-eli-pink); }
+  .theme-yellow     { --bg: var(--color-eli-yellow);     --fg: var(--color-eli-charcoal); --accent: var(--color-eli-purple); }
+  .theme-periwinkle { --bg: var(--color-eli-periwinkle); --fg: var(--color-eli-charcoal); --accent: var(--color-eli-purple); }
+  .theme-orange     { --bg: var(--color-eli-orange);     --fg: var(--color-eli-charcoal); --accent: #fff; }
+  .theme-teal       { --bg: var(--color-eli-teal);       --fg: var(--color-eli-charcoal); --accent: var(--color-eli-yellow); }
+  
+  [class*="theme-"] {
+    background-color: var(--bg);
+    color: var(--fg);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+html[data-motion="reduced"] { scroll-behavior: auto; }
+
+html, body {
+  overflow-x: clip; /* tilted marquees are wider than the screen; never scroll sideways */
+}
+
+body {
+  font-family: var(--font-sans);
+  line-height: 1.5; /* brand: 150% for paragraph text, never below 140% */
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  /* Brand: headline sizes. Nightly ≥ 50px, Space Grotesk headlines ≥ 30px.
+     Never all-caps or all-lowercase headlines. */
+  /* Heavy, tightly-set grotesque for the big Wrapped moments (Space Grotesk 700). */
+  .display {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: max(50px, var(--display-size, 12vw));
+    line-height: 0.88;
+    letter-spacing: -0.055em;
+  }
+  /* Nightly: the brand's groovy display face, for accents only (demo file lacks digits). */
+  .groovy {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+  /* Small eyebrow labels (not headlines) may be spaced capitals. */
+  .eyebrow {
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+  /* Glowing brand-gradient blob that slowly morphs, from the reference look. */
+  .blob {
+    background: linear-gradient(135deg, var(--color-eli-pink) 0%, var(--color-eli-purple) 50%, var(--color-eli-yellow) 100%);
+    border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%;
+    animation: blob-morph 14s ease-in-out infinite alternate;
+    box-shadow: 0 0 120px 20px rgb(115 64 234 / 0.45);
+  }
+  @keyframes blob-morph {
+    0%   { border-radius: 42% 58% 62% 38% / 45% 40% 60% 55%; }
+    50%  { border-radius: 60% 40% 35% 65% / 55% 62% 38% 45%; }
+    100% { border-radius: 38% 62% 55% 45% / 38% 55% 45% 62%; }
+  }
+  html[data-motion="reduced"] .blob { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+  .headline {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: max(30px, var(--headline-size, 5vw));
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+  
+  /* Bold outline + solid, unblurred offset shadow, echoing the ELI stamp.
+     Never apply to the logo itself. */
+  .eli-card {
+    border: 3px solid var(--color-eli-charcoal);
+    box-shadow: 6px 6px 0 var(--color-eli-charcoal);
+    border-radius: 1.25rem;
+  }
+}
+
+/* Chapter headings receive focus programmatically on Next/Previous (for screen readers);
+   they are not interactive, so they get no focus ring. */
+:focus-visible:not([data-chapter-heading]) {
+  outline: 3px solid var(--accent, var(--color-eli-purple));
+  outline-offset: 3px;
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}

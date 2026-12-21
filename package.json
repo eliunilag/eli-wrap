@@ -1,0 +1,32 @@
+{
+  "name": "eli-wrapped",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ELI Wrapped: Engineering Ladies Initiative, University of Lagos. Annual interactive year-in-review.",
+  "scripts": {
+    "dev": "next dev",
+    "check": "tsx scripts/check-content.ts",
+    "build": "tsx scripts/check-content.ts --strict && next build",
+    "build:preview": "tsx scripts/check-content.ts && next build",
+    "serve": "npx serve out",
+    "images": "tsx scripts/optimize-images.mts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "lucide-react": "^1.94.0",
+    "motion": "^15.0.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}
