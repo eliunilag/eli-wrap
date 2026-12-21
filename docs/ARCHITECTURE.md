@@ -77,17 +77,15 @@ ELI WRAP/
 ├── components/wrapped/
 │   ├── WrappedExperience.tsx       # story engine: renders chapters, provides context
 │   ├── chapters/
-│   │   ├── Opening.tsx
-│   │   ├── WeAreEli.tsx
-│   │   ├── OurStory.tsx
-│   │   ├── Numbers.tsx
-│   │   ├── Outside.tsx
-│   │   ├── Learning.tsx
-│   │   ├── Beyond.tsx
-│   │   ├── People.tsx
-│   │   ├── Partners.tsx
-│   │   ├── Online.tsx
-│   │   └── Finale.tsx
+│   │   ├── Opening.tsx             # "ELI Wrapped: 100 days." with a day counter
+│   │   ├── NewSheriff.tsx          # the Chair + her pink tablers in orbit
+│   │   ├── Numbers.tsx             # "We grew": huge before/after counters
+│   │   ├── Elimas.tsx              # the first ELiMAS presents
+│   │   ├── Siwes.tsx               # Let's Talk SIWES
+│   │   ├── MostWanted.tsx          # WCW & Volunteer of the Month cards
+│   │   ├── PadBank.tsx             # the ELI Pad Bank jar of hearts
+│   │   └── Finale.tsx              # see you in 2027
+│   ├── Intro.tsx                   # the way in: "Your 100 days are ready"
 │   ├── navigation/
 │   │   ├── ProgressBar.tsx
 │   │   ├── ChapterNav.tsx          # Prev / Next / "03 / 11"
@@ -496,7 +494,7 @@ Estimates assume one developer working part-time and **all content collected**. 
 - [ ] 02 We are ELI: three statements plus vision.
 - [ ] 03 Our story: year rail, year detail panel.
 - [ ] 04 Numbers: count-up tiles, All time ↔ 2026 toggle.
-- [ ] 05 Outside: event timeline, featured ELD, gallery + lightbox with stories.
+- [ ] Events chapter (ELD, outreach) is parked until dates and consented photos are confirmed.
 - [ ] 06 Learning: animated learning pathway.
 - [ ] 07 Beyond: outreach story, impact figures, partner credit.
 - [ ] 08 People: filterable wall (no ranking) and leaders through the years.
@@ -565,3 +563,16 @@ No component code needs to change unless a new chapter type is wanted.
 6. **Social handle:** the brief uses **@eliunilag**, but the brand guidelines' social media page shows **_eliofficial**. Which handle is current on each platform?
 7. **Nightly font licence:** only `Nightydemo.otf` was supplied. Who can buy or provide the licensed web font?
 8. **Leadership titles:** the guidelines use *Chair* / *Vice Chair* (not President). Confirm the official 2026 titles for the people chapter.
+
+## Scope and style (decided by the Chair, 21 Dec 2026)
+
+- **Scope:** a 100-day wrap of the new exec's first session, October to December 2026.
+  Not a year wrap and not a history of ELI.
+- **Style:** Spotify Wrapped. One bold brand colour per screen, huge Space Grotesk
+  type, short punchy lines, and something to tap on every screen.
+  A Western "sheriff" theme was tried and dropped ("it's giving Halloween").
+  The Chair's line "a new sheriff is in town" stays as copy only.
+- **Story:** intro ("Your 100 days are ready") → 100 days title → the Chair and her
+  pink tablers → we grew → ELiMAS → Let's Talk SIWES → WCW & Volunteer of the Month →
+  the ELI Pad Bank → see you in 2027.
+- **Analytics:** Vercel Web Analytics (`<Analytics />` in app/layout.tsx; custom events via lib/analytics.ts).

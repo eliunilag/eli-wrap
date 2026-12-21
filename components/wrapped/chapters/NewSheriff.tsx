@@ -29,8 +29,8 @@ export function NewSheriff({ team }: { team: Edition["team"] }) {
       id="new-sheriff"
       pin={reduced || team.video ? undefined : 3.4}
       heading={<Headline />}
-      hideLabel
-      headingClassName="display [--display-size:min(8vw,11dvh)]"
+      before={<p className="eyebrow mb-4 text-eli-yellow">Breaking news</p>}
+      headingClassName="display [--display-size:clamp(2.6rem,7vw,5.6rem)]"
       innerClassName="items-center text-center"
     >
       <Subline />
@@ -116,7 +116,7 @@ function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boolean }) {
         style={reduced ? undefined : { scale: chairScale, rotate: chairRotate }}
         onClick={(e) => {
           burst({ x: e.clientX, y: e.clientY, kind: "stars", count: 40 });
-          toast(yeehaws === 0 ? `Yeehaw! 🤠 Sheriff ${team.chair.name.split(" ")[0]} in the building.` : yeehaws === 1 ? "The sheriff says: get back to work, tablers! ⭐" : "Okay okay, she's busy now. 😄");
+          toast(yeehaws === 0 ? `👑 Madam Chair ${team.chair.name.split(" ")[0]} in the building.` : yeehaws === 1 ? "The Chair says: back to work, pink tablers! 💅🏾" : "Okay okay, she's busy now. 😄");
           setYeehaws((n) => n + 1);
         }}
       >

@@ -12,7 +12,7 @@ import { track } from "./analytics";
  * Everything is decorative and respects reduced motion (toasts still show).
  */
 
-export const GEAR_IDS = ["opening", "sheriff", "elimas", "spotlight", "outside"] as const;
+export const GEAR_IDS = ["opening", "sheriff", "elimas", "wanted", "bank"] as const;
 export type GearId = (typeof GEAR_IDS)[number];
 const GEAR_KEY = "eli-wrapped-gears";
 
@@ -160,7 +160,7 @@ export function SurpriseProvider({ children }: { children: React.ReactNode }) {
     return () => removeEventListener("pointermove", onMove);
   }, [add, reduced]);
 
-  // ---- secret words: type "eli" or "yeehaw" anywhere ----
+  // ---- secret words: type "eli" or "slay" anywhere ----
   useEffect(() => {
     let typed = "";
     const onKey = (e: KeyboardEvent) => {
@@ -168,10 +168,10 @@ export function SurpriseProvider({ children }: { children: React.ReactNode }) {
       if (t instanceof Element && t.closest("input, textarea, [contenteditable]")) return;
       if (e.key.length !== 1) return;
       typed = (typed + e.key.toLowerCase()).slice(-10);
-      if (typed.endsWith("yeehaw")) {
+      if (typed.endsWith("slay")) {
         burst({ x: innerWidth / 2, y: innerHeight / 3, kind: "stars", count: 80 });
-        toast("Yeehaw! The sheriff approves. 🤠");
-        track("secret_word", { word: "yeehaw" });
+        toast("Slay! The pink tablers approve. 💅🏾");
+        track("secret_word", { word: "slay" });
         typed = "";
       } else if (typed.endsWith("eli")) {
         for (let i = 0; i < 5; i++) setTimeout(() => burst({ x: innerWidth * (0.15 + i * 0.175), y: innerHeight * 0.9, kind: "hearts", count: 18 }), i * 120);

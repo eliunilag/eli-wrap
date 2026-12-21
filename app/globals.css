@@ -55,12 +55,13 @@ body {
   /* Brand: headline sizes. Nightly ≥ 50px, Space Grotesk headlines ≥ 30px.
      Never all-caps or all-lowercase headlines. */
   /* Heavy, tightly-set grotesque for the big Wrapped moments (Space Grotesk 700). */
+  /* Wrapped style: huge, heavy, tightly set Space Grotesk on full-screen colour. */
   .display {
     font-family: var(--font-sans);
     font-weight: 700;
-    font-size: max(50px, var(--display-size, 12vw));
-    line-height: 0.88;
-    letter-spacing: -0.055em;
+    font-size: max(50px, var(--display-size, clamp(3rem, 10vw, 9rem)));
+    line-height: 0.9;
+    letter-spacing: -0.05em;
   }
   /* Nightly: the brand's groovy display face, for accents only (demo file lacks digits). */
   .groovy {
@@ -92,17 +93,16 @@ body {
   .headline {
     font-family: var(--font-sans);
     font-weight: 700;
-    font-size: max(30px, var(--headline-size, 5vw));
-    line-height: 1.05;
-    letter-spacing: -0.02em;
+    font-size: max(30px, var(--headline-size, clamp(2rem, 4.6vw, 3.8rem)));
+    line-height: 1.02;
+    letter-spacing: -0.035em;
   }
-  
   /* Bold outline + solid, unblurred offset shadow, echoing the ELI stamp.
      Never apply to the logo itself. */
   .eli-card {
     border: 3px solid var(--color-eli-charcoal);
-    box-shadow: 6px 6px 0 var(--color-eli-charcoal);
-    border-radius: 1.25rem;
+    box-shadow: 4px 4px 0 var(--color-eli-charcoal);
+    border-radius: 1rem;
   }
 }
 

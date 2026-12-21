@@ -23,9 +23,11 @@ const team = (slug: string, name: string): Photo => ({
 
 export const edition2026: Edition = {
   year: 2026,
-  title: "ELI Wrapped 2026",
-  tagline: "A year of building. A year of becoming.",
-  intro: ["One year. Countless moments. One community.", "This is how we showed up in 2026."],
+  // Scope (Chair, 21 Dec 2026): a 100-day wrap of the new exec's first session,
+  // October to December 2026, not a wrap of the whole year.
+  title: "ELI Wrapped: 100 Days",
+  tagline: "The new sheriff's first 100 days, October to December 2026.",
+  intro: ["100 days. One new sheriff. Her pink tablers.", "This is how ELI showed up, October to December 2026."],
 
   identity: {
     pillars: [
@@ -42,31 +44,31 @@ export const edition2026: Edition = {
   stats: [
     {
       id: "whatsapp-community",
-      label: "WhatsApp community members",
-      lead: "Our WhatsApp community grew from 387 to",
+      label: "WhatsApp community",
+      lead: "Our WhatsApp community went from",
       from: 387,
       value: 705,
-      context: "That's almost double the size.",
+      context: "That's almost double the size. Wowww. 😮",
       status: "verified",
       source: "WhatsApp community member count, supplied by the Chair (Dec 2026)",
     },
     {
       id: "instagram-followers",
       label: "Instagram followers",
-      lead: "On Instagram, we went from 890 to",
+      lead: "On Instagram, we went from",
       from: 890,
       value: 933,
-      context: "…and hit 6.2k+ impressions in 30 days.",
+      context: "…with 6.2k+ impressions in just 30 days.",
       status: "verified",
       source: "Chair's update to the team, 18 Dec 2026",
     },
     {
       id: "tiktok-followers",
       label: "TikTok followers",
-      lead: "And on TikTok, from 89 to",
+      lead: "And on TikTok, from",
       from: 89,
       value: 136,
-      context: "…plus over 1,000 likes. 💃",
+      context: "…passing 1,000 likes. 💃🏾",
       status: "verified",
       source: "Chair's update to the team, 18 Dec 2026",
     },
@@ -244,7 +246,7 @@ export const edition2026: Edition = {
   },
 
   finale: {
-    kicker: "And that's just the first three months.",
+    kicker: "And that's just the first 100 days.",
     lines: ["We grew.", "We showed up.", "We're just getting started."],
     turn: "2027, we can't wait to see what you've got for us.",
     closing: "Be there, girlies. 💕",

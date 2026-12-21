@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // Space Grotesk: brand body + headline face (open licence).
@@ -34,7 +35,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-NG" className={`${spaceGrotesk.variable} ${nightly.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Vercel Web Analytics: page views + the custom events in lib/analytics.ts.
+            Cookie-free; only collects on Vercel deployments. */}
+        <Analytics />
+      </body>
     </html>
   );
 }
