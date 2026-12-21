@@ -1,147 +1,92 @@
 "use client";
 
 import { motion, useTransform } from "motion/react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import type { Edition } from "@/content/schema";
 import { brand } from "@/content/brand";
 import { Chapter, useChapterProgress } from "../primitives/Chapter";
 import { goToChapter } from "@/lib/navigation";
 import { useMotionPref } from "@/lib/motion-pref";
 import { HiddenGear } from "@/lib/surprises";
+import { NightSky } from "../SaloonDoors";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Pinned, dark, cinematic opening. A glowing brand-gradient blob floats behind
- * heavy type; scrolling zooms *through* the title while the blob swells to fill
- * the screen, handing over to the pink "We are ELI" chapter.
+ * Inside the saloon: a Western movie poster for the year.
+ * "The Engineering Ladies Initiative presents… ELI Wrapped 2026,
+ * starring the new sheriff and her pink tablers."
  */
 export function Opening({ edition }: { edition: Edition }) {
+  const { reduced } = useMotionPref();
   return (
-    <Chapter id="opening" level={1} hideLabel pin={2.2} headingClassName="display" heading={<Title edition={edition} />}>
-      <Glow />
-      <Eyebrow />
-      <Intro edition={edition} />
-      <Footer edition={edition} />
-      <HiddenGear id="opening" className="right-[7%] top-[16%] opacity-80" />
+    <Chapter
+      id="opening"
+      level={1}
+      headingClassName="display text-white"
+      innerClassName="items-center text-center"
+      heading={
+        <motion.span className="block" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, ease, delay: 0.2 }}>
+          ELI Wrapped
+          <span className="mt-2 flex items-center justify-center gap-4 text-eli-yellow [font-size:0.62em]">
+            <Star /> {edition.year} <Star />
+          </span>
+        </motion.span>
+      }
+      before={
+        <motion.p className="eyebrow mb-5 text-eli-yellow" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }}>
+          {brand.name} presents
+        </motion.p>
+      }
+    >
+      <NightSky className="-z-20" />
+      <Hills />
+      <HiddenGear id="opening" className="right-[9%] top-[24%]" />
+
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.8 }} className="mt-6 text-white">
+        <p className="rule eyebrow text-white/80">Now showing</p>
+        <p className="mt-4 text-xl font-medium sm:text-2xl">
+          Starring <span className="font-bold text-eli-yellow">the new sheriff</span> &amp; her <span className="font-bold text-[#ff9db3]">pink tablers</span>
+        </p>
+        <p className="mt-1 text-white/75">The first three months of a new era · {brand.university}</p>
+      </motion.div>
+
+      <motion.button
+        type="button"
+        onClick={() => goToChapter("new-sheriff", reduced)}
+        className="plank mt-10 inline-flex items-center gap-3 bg-eli-yellow px-8 py-3 text-lg font-bold text-eli-charcoal"
+        whileHover={{ y: -3 }}
+        whileTap={{ scale: 0.95 }}
+      >
+        Ride on in <ArrowDown className="size-5" aria-hidden />
+      </motion.button>
     </Chapter>
   );
 }
 
-function Glow() {
-  const p = useChapterProgress();
-  const scale = useTransform(p, [0, 0.9], [1, 7]);
-  const x = useTransform(p, [0, 0.9], ["0%", "-30%"]);
-  const rotate = useTransform(p, [0, 1], [0, 90]);
+function Star() {
   return (
-    <>
-      {/* soft purple light across the dark background */}
-      <div aria-hidden className="absolute inset-0 -z-20 bg-[radial-gradient(60%_60%_at_75%_20%,rgb(115_64_234/0.55),transparent_70%),radial-gradient(40%_40%_at_10%_90%,rgb(222_48_84/0.25),transparent_70%)]" />
-      <motion.div
-        aria-hidden
-        className="absolute right-[-20%] top-[22%] -z-10 aspect-square w-[75vw] max-w-[520px] sm:right-[10%] sm:w-[36vw]"
-        style={{ scale, x, rotate }}
-        initial={{ opacity: 0, scale: 0.4 }}
-        animate={{ opacity: 0.95, scale: 1 }}
-        transition={{ duration: 1.4, ease }}
-      >
-        <div className="blob size-full" />
-      </motion.div>
-    </>
+    <svg viewBox="0 0 40 40" className="size-[0.7em]" aria-hidden>
+      <path d="M20 2 L24 16 L38 20 L24 24 L20 38 L16 24 L2 20 L16 16 Z" fill="currentColor" />
+    </svg>
   );
 }
 
-function Eyebrow() {
+/** Layered desert hills that drift apart as you scroll. */
+function Hills() {
   const p = useChapterProgress();
-  const opacity = useTransform(p, [0, 0.15], [1, 0]);
+  const back = useTransform(p, [0, 1], ["0%", "-12%"]);
+  const front = useTransform(p, [0, 1], ["0%", "-30%"]);
   return (
-    <motion.p
-      className="eyebrow order-first mb-6 text-eli-yellow"
-      style={{ opacity }}
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6, ease }}
-    >
-      {brand.name} · {brand.university}
-    </motion.p>
-  );
-}
-
-function Title({ edition }: { edition: Edition }) {
-  const p = useChapterProgress();
-  const scale = useTransform(p, [0, 0.6], [1, 6]);
-  const opacity = useTransform(p, [0.35, 0.6], [1, 0]);
-  const words = [
-    { text: "ELI", cls: "text-white" },
-    { text: "Wrapped", cls: "text-eli-yellow" },
-    { text: `${edition.year}.`, cls: "text-white" },
-  ];
-  return (
-    <>
-      <span className="sr-only">{edition.title}</span>
-      <motion.span aria-hidden className="block origin-[20%_50%]" style={{ scale, opacity, ["--display-size" as string]: "11.5vw" }}>
-        {words.map((w, i) => (
-          <span key={w.text} className="block overflow-hidden pb-[0.04em]">
-            <motion.span
-              className={`display block ${w.cls}`}
-              initial={{ y: "105%" }}
-              animate={{ y: 0 }}
-              transition={{ duration: 0.9, ease, delay: 0.15 + i * 0.12 }}
-            >
-              {w.text}
-            </motion.span>
-          </span>
-        ))}
-      </motion.span>
-    </>
-  );
-}
-
-function Intro({ edition }: { edition: Edition }) {
-  const p = useChapterProgress();
-  const opacity = useTransform(p, [0, 0.15], [1, 0]);
-  return (
-    <motion.div style={{ opacity }}>
-      <motion.p
-        className="mt-6 max-w-md text-lg text-white/90 sm:text-xl"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.8, delay: 0.7 }}
-      >
-        {edition.tagline} {edition.intro[0]}
-      </motion.p>
-    </motion.div>
-  );
-}
-
-function Footer({ edition }: { edition: Edition }) {
-  const p = useChapterProgress();
-  const { reduced } = useMotionPref();
-  const opacity = useTransform(p, [0, 0.1], [1, 0]);
-  return (
-    <motion.div
-      className="absolute bottom-8 left-5 right-20 flex items-end justify-between gap-4 sm:left-10 sm:right-28 lg:left-20"
-      style={{ opacity }}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 1 }}
-    >
-      <span className="hidden rounded-full border border-white/30 px-5 py-2.5 text-sm font-medium text-white/80 sm:inline-block">
-        Jan — Dec {edition.year}
-      </span>
-      <motion.span aria-hidden className="mx-auto hidden size-11 place-items-center rounded-full bg-black/60 text-white sm:grid"
-        animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity }}>
-        <ArrowDown className="size-5" />
-      </motion.span>
-      <motion.button
-        type="button"
-        onClick={() => goToChapter("new-sheriff", reduced)}
-        className="ml-auto inline-flex items-center gap-2 rounded-full bg-eli-yellow px-6 py-3.5 font-bold text-eli-charcoal"
-        whileHover={{ scale: 1.05, rotate: -1.5 }}
-        whileTap={{ scale: 0.95 }}
-      >
-        Enter the year <ArrowUpRight className="size-5" aria-hidden />
-      </motion.button>
-    </motion.div>
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[34dvh]">
+      <motion.svg style={{ y: back }} viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <path d="M0 160 C200 80 360 200 560 120 C760 40 940 170 1140 100 C1290 50 1380 110 1440 90 L1440 300 L0 300 Z" fill="#7340ea" opacity="0.75" />
+      </motion.svg>
+      <motion.svg style={{ y: front }} viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-0 size-full">
+        <path d="M0 220 C240 150 420 260 700 190 C960 130 1160 250 1440 180 L1440 300 L0 300 Z" fill="#de3054" />
+        {/* a little cactus */}
+        <path d="M1130 215 v-60 a14 14 0 0 1 28 0 v60 M1130 185 h-18 v-22 M1158 175 h18 v-20" fill="none" stroke="#242423" strokeWidth="10" strokeLinecap="round" strokeLinejoin="round" />
+      </motion.svg>
+    </div>
   );
 }

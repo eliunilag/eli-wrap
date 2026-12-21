@@ -8,13 +8,13 @@ import { track } from "./analytics";
 
 /**
  * Cute surprises: a shared confetti canvas, little sticker toasts, a cursor
- * sparkle trail, secret words, and the hidden golden gear hunt.
+ * sparkle trail, secret words, and the hidden sheriff star hunt.
  * Everything is decorative and respects reduced motion (toasts still show).
  */
 
-export const GEAR_IDS = ["opening", "sheriff", "elimas", "spotlight", "outside"] as const;
+export const GEAR_IDS = ["opening", "sheriff", "elimas", "wanted", "bank"] as const;
 export type GearId = (typeof GEAR_IDS)[number];
-const GEAR_KEY = "eli-wrapped-gears";
+const GEAR_KEY = "eli-wrapped-stars";
 
 const colours = ["#de3054", "#7340ea", "#f1f333", "#23a094", "#ff611e", "#90a8ed", "#ffffff"];
 type Kind = "confetti" | "hearts" | "stars";
@@ -123,7 +123,7 @@ export function SurpriseProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2800);
   }, []);
 
-  // ---- golden gears ----
+  // ---- hidden sheriff stars (ids kept as "gears" for analytics continuity) ----
   const foundRef = useRef<GearId[]>([]);
   foundRef.current = found;
   const collect = useCallback((id: GearId, el: Element | null) => {
@@ -138,7 +138,7 @@ export function SurpriseProvider({ children }: { children: React.ReactNode }) {
     if (next.length === GEAR_IDS.length) {
       setTimeout(() => { setToasts([]); burst({ x: innerWidth / 2, y: innerHeight / 2, count: 200, power: 1.6 }); setPrize(true); }, 350);
     } else {
-      toast(`Golden gear ${next.length} of ${GEAR_IDS.length}! Keep looking…`);
+      toast(`Sheriff star ${next.length} of ${GEAR_IDS.length}! Keep looking, deputy…`);
     }
   }, [burst, burstAt, toast]);
 
@@ -215,12 +215,12 @@ export function SurpriseProvider({ children }: { children: React.ReactNode }) {
             animate={{ scale: 1, rotate: 0 }}
             exit={{ scale: 0 }}
             className="fixed bottom-5 left-5 z-[60] flex items-center gap-2 rounded-full border-2 border-eli-charcoal bg-eli-yellow py-1 pl-1 pr-3 text-sm font-bold text-eli-charcoal shadow-[3px_3px_0_#242423]"
-            title="Golden gears found"
+            title="Sheriff stars found"
           >
             <GoldGearIcon className="size-7" />
             <span>
               {found.length}/{GEAR_IDS.length}
-              <span className="sr-only"> golden gears found</span>
+              <span className="sr-only"> sheriff stars found</span>
             </span>
           </motion.div>
         )}
@@ -259,20 +259,27 @@ function drawShape(ctx: CanvasRenderingContext2D, p: Particle) {
   }
 }
 
+/** A sheriff's star badge: six points with round tips, a pink centre. */
 export function GoldGearIcon({ className = "" }: { className?: string }) {
-  const teeth = Array.from({ length: 8 }, (_, i) => i * 45);
+  const pts = Array.from({ length: 12 }, (_, i) => {
+    const r = i % 2 ? 9 : 18;
+    const a = (i * Math.PI) / 6 - Math.PI / 2;
+    return `${(20 + r * Math.cos(a)).toFixed(2)},${(20 + r * Math.sin(a)).toFixed(2)}`;
+  }).join(" ");
+  const tips = Array.from({ length: 6 }, (_, i) => {
+    const a = (i * Math.PI) / 3 - Math.PI / 2;
+    return [20 + 18 * Math.cos(a), 20 + 18 * Math.sin(a)];
+  });
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      {teeth.map((r) => (
-        <rect key={r} x="16.5" y="1.5" width="7" height="9" rx="1.5" fill="#f1f333" stroke="#242423" strokeWidth="2" transform={`rotate(${r} 20 20)`} />
-      ))}
-      <circle cx="20" cy="20" r="13" fill="#f1f333" stroke="#242423" strokeWidth="2" />
+      <polygon points={pts} fill="#f1f333" stroke="#242423" strokeWidth="2" strokeLinejoin="round" />
+      {tips.map(([x, y], i) => <circle key={i} cx={x.toFixed(2)} cy={y.toFixed(2)} r="2.6" fill="#f1f333" stroke="#242423" strokeWidth="1.6" />)}
       <circle cx="20" cy="20" r="5" fill="#de3054" stroke="#242423" strokeWidth="2" />
     </svg>
   );
 }
 
-/** A tiny golden gear hidden somewhere in a chapter. Click it to collect. */
+/** A tiny sheriff star hidden somewhere in a chapter. Click it to collect. */
 export function HiddenGear({ id, className = "" }: { id: GearId; className?: string }) {
   const { found, collect } = useSurprise();
   const ref = useRef<HTMLButtonElement>(null);
@@ -283,11 +290,11 @@ export function HiddenGear({ id, className = "" }: { id: GearId; className?: str
         <motion.button
           ref={ref}
           type="button"
-          aria-label="A hidden golden gear. Collect it!"
+          aria-label="A hidden sheriff star. Collect it!"
           onClick={() => collect(id, ref.current)}
           className={`absolute z-20 size-9 cursor-pointer rounded-full sm:size-10 ${className}`}
-          animate={{ rotate: 360 }}
-          transition={{ rotate: { repeat: Infinity, duration: 9, ease: "linear" } }}
+          animate={{ rotate: [-10, 10, -10] }}
+          transition={{ rotate: { repeat: Infinity, duration: 2.4, ease: "easeInOut" } }}
           whileHover={{ scale: 1.35 }}
           exit={{ scale: 2, opacity: 0, transition: { duration: 0.3 } }}
         >
@@ -325,9 +332,9 @@ function Prize({ onClose }: { onClose: () => void }) {
         <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 6, ease: "linear" }} className="mx-auto w-24">
           <GoldGearIcon className="size-full" />
         </motion.div>
-        <p className="eyebrow mt-4 text-eli-yellow">All 5 found</p>
-        <h2 id="prize-title" className="mt-2 text-3xl font-bold leading-tight">Certified ELI Gear Hunter</h2>
-        <p className="mt-3 text-lg">You found every hidden golden gear. That&apos;s real engineering attention to detail.</p>
+        <p className="eyebrow mt-4 text-eli-yellow">All 5 stars found</p>
+        <h2 id="prize-title" className="western mt-2 text-4xl leading-tight">Honorary Deputy</h2>
+        <p className="mt-3 text-lg">You found every hidden sheriff star. The sheriff and her pink tablers salute you. 🤠</p>
       </motion.div>
     </motion.div>
   );

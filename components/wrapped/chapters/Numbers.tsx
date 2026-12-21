@@ -7,28 +7,25 @@ import { CountUp } from "../primitives/CountUp";
 import { PlaceholderBadge } from "../primitives/PlaceholderBadge";
 import { formatStat, isPlaceholder } from "@/content/helpers";
 import { useMotionPref } from "@/lib/motion-pref";
-import { shapes } from "../primitives/Shapes";
 import { useSurprise } from "@/lib/surprises";
 
 /**
- * Wrapped-style reveal: one figure at a time fills the screen while pinned.
- * The number counts up *with the visitor's scroll*, then slides away for the next.
- * Growth figures (with `from`) count from the old value and show a before/after bar.
+ * The town grew. One town sign at a time: the old population is crossed out and
+ * the new one counts up with the visitor's scroll. Tap the number for confetti.
  */
-export function Numbers({ year, stats }: { year: number; stats: Stat[] }) {
+export function Numbers({ stats }: { year: number; stats: Stat[] }) {
   const { reduced } = useMotionPref();
-  const heading = "We grew. Like, a lot.";
+  const heading = "The town grew.";
 
   if (reduced) {
     return (
-      <Chapter id="numbers" heading={heading}>
-        <ul className="mt-12 grid gap-12 sm:grid-cols-2">
+      <Chapter id="numbers" heading={heading} innerClassName="items-center text-center">
+        <ul className="mt-10 grid w-full max-w-4xl gap-8 sm:grid-cols-3">
           {stats.map((s) => (
-            <li key={s.id}>
-              {s.lead && <p className="text-lg">{s.lead}</p>}
-              <CountUp stat={s} />
-              <p className="mt-2 text-2xl font-bold">{s.label}</p>
-              {s.context && <p className="opacity-80">{s.context}</p>}
+            <li key={s.id} className="plank bg-white px-5 py-6 text-eli-charcoal">
+              <p className="eyebrow">{s.label}</p>
+              <CountUp stat={s} className="display [--display-size:3.2rem]" />
+              {s.context && <p className="mt-2 text-sm">{s.context}</p>}
             </li>
           ))}
         </ul>
@@ -37,28 +34,30 @@ export function Numbers({ year, stats }: { year: number; stats: Stat[] }) {
   }
 
   return (
-    <Chapter id="numbers" pin={stats.length + 0.6} heading={heading} headingClassName="text-2xl font-bold sm:text-3xl">
+    <Chapter
+      id="numbers"
+      pin={stats.length + 0.6}
+      heading={heading}
+      headingClassName="display [--display-size:clamp(2.1rem,5vw,3.8rem)]"
+      innerClassName="items-center text-center"
+    >
       {/* Screen readers get every figure at once */}
       <ul className="sr-only">
         {stats.map((s) => (
           <li key={s.id}>
-            {s.lead} {s.value === null ? "figure to be confirmed" : formatStat(s)} {s.label}. {s.context}
+            {s.lead} {s.from !== undefined ? `from ${s.from} to ` : ""}{s.value === null ? "figure to be confirmed" : formatStat(s)} {s.label}. {s.context}
           </li>
         ))}
       </ul>
-      <div aria-hidden className="relative mt-6 h-[58dvh]">
+      <div aria-hidden className="relative mt-2 h-[min(60dvh,520px)] w-full max-w-3xl">
         {stats.map((s, i) => (
           <Moment key={s.id} stat={s} index={i} count={stats.length} />
         ))}
       </div>
       <Dots count={stats.length} />
-      <BigGear />
     </Chapter>
   );
 }
-
-/** "Girls reached" → "girls reached", but keep names like "WhatsApp" intact. */
-const inSentence = (label: string) => (/^[A-Z][a-z]/.test(label) && !/^[A-Z][a-z]+[A-Z]/.test(label) ? label[0].toLowerCase() + label.slice(1) : label);
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -85,64 +84,64 @@ function Moment({ stat, index, count }: { stat: Stat; index: number; count: numb
     return formatStat({ ...stat, value: Math.round(start + (stat.value - start) * g) });
   });
 
-  return (
-    <motion.div className="absolute inset-0 flex flex-col justify-center" style={{ y, opacity, pointerEvents }}>
-      {stat.lead && <p className="text-xl font-medium sm:text-2xl">{stat.lead}</p>}
-      <motion.p
-        onClick={(e) => {
-          burst({ x: e.clientX, y: e.clientY, count: 70 });
-          if (stat.from !== undefined && stat.value !== null) toast(`Ding! 💬 ${stat.value - stat.from} new faces in the group chat.`);
-          else toast("That number deserves a round of applause. 👏");
-        }}
-        whileTap={{ scale: 0.94 }}
-        className="display w-fit origin-left cursor-pointer tabular-nums text-eli-yellow"
-        style={{ scale, ["--display-size" as string]: stat.from !== undefined ? "min(22vw, 20dvh)" : "min(26vw, 28dvh)" }}
-      >
-        {text}
-      </motion.p>
-      <p className="text-2xl font-bold sm:text-4xl">
-        {inSentence(stat.label)}.
-        {isPlaceholder(stat) && <PlaceholderBadge className="ml-3 align-middle" />}
-      </p>
-      {stat.from !== undefined && stat.value !== null && <GrowthBars from={stat.from} to={stat.value} grow={grow} />}
-      {stat.context && <p className="mt-3 text-lg font-medium text-white/90 sm:text-xl">{stat.context}</p>}
-    </motion.div>
-  );
-}
+  const pct = stat.from && stat.value !== null ? Math.round(((stat.value - stat.from) / stat.from) * 100) : 0;
+  const stampOpacity = useTransform(grow, [0.75, 1], [0, 1]);
+  const stampScale = useTransform(grow, [0.75, 1], [2.2, 1]);
+  const strike = useTransform(grow, [0, 0.35], [0, 1]);
 
-/** Before/after bars plus the growth percentage, e.g. 387 → 705 = +82%. */
-function GrowthBars({ from, to, grow }: { from: number; to: number; grow: MotionValue<number> }) {
-  const max = Math.max(from, to);
-  const afterWidth = useTransform(grow, [0, 1], [`${(from / max) * 100}%`, `${(to / max) * 100}%`]);
-  const pct = Math.round(((to - from) / from) * 100);
-  const badgeOpacity = useTransform(grow, [0.7, 1], [0, 1]);
-  const badgeScale = useTransform(grow, [0.7, 1], [0.4, 1]);
   return (
-    <div className="mt-5 w-full max-w-xl space-y-2">
-      <div className="flex items-center gap-3">
-        <span className="w-14 text-sm font-medium text-white/80">Before</span>
-        <div className="h-5 flex-1"><div className="h-full rounded-full bg-white/35" style={{ width: `${(from / max) * 100}%` }} /></div>
-        <span className="w-12 text-right text-sm font-bold tabular-nums">{from}</span>
+    <motion.div className="absolute inset-0 flex flex-col items-center justify-center" style={{ y, opacity, pointerEvents }}>
+      {stat.lead && <p className="text-lg font-medium sm:text-xl">{stat.lead}</p>}
+
+      {/* Town sign */}
+      <div className="relative mt-3">
+        <div className="plank bg-white px-8 pb-4 pt-5 text-eli-charcoal sm:px-14">
+          <p className="eyebrow">{stat.label}</p>
+          {stat.from !== undefined && (
+            <p className="relative mx-auto mt-2 w-fit text-2xl font-bold text-eli-charcoal/55 sm:text-3xl">
+              {stat.from.toLocaleString("en-NG")}
+              <motion.svg viewBox="0 0 100 20" preserveAspectRatio="none" className="absolute -inset-x-2 top-1/2 h-4 -translate-y-1/2" style={{ opacity: strike }}>
+                <motion.path d="M2 14 C30 4, 60 16, 98 6" fill="none" stroke="#de3054" strokeWidth="5" strokeLinecap="round" style={{ pathLength: strike }} />
+              </motion.svg>
+            </p>
+          )}
+          <motion.p
+            onClick={(e) => {
+              burst({ x: e.clientX, y: e.clientY, count: 70 });
+              toast(stat.from !== undefined && stat.value !== null ? `Yeehaw! ${stat.value - stat.from} new folks in town. 🤠` : "Round of applause! 👏");
+            }}
+            whileTap={{ scale: 0.94 }}
+            className="display cursor-pointer tabular-nums text-eli-pink"
+            style={{ scale, ["--display-size" as string]: "clamp(3.6rem, min(14vw, 14dvh), 8rem)" }}
+          >
+            {text}
+          </motion.p>
+          {isPlaceholder(stat) && <PlaceholderBadge className="mt-1" />}
+        </div>
+        {/* sign posts */}
+        <div aria-hidden className="mx-auto flex w-1/2 justify-between">
+          <span className="block h-10 w-3 border-x-[3px] border-b-[3px] border-eli-charcoal bg-white" />
+          <span className="block h-10 w-3 border-x-[3px] border-b-[3px] border-eli-charcoal bg-white" />
+        </div>
+        {pct >= 20 && (
+          <motion.span
+            className="western absolute -right-3 -top-5 rotate-12 rounded-full border-[3px] border-eli-charcoal bg-eli-yellow px-3 py-1.5 text-xl text-eli-charcoal sm:-right-10 sm:text-2xl"
+            style={{ opacity: stampOpacity, scale: stampScale }}
+          >
+            +{pct}%
+          </motion.span>
+        )}
       </div>
-      <div className="flex items-center gap-3">
-        <span className="w-14 text-sm font-medium text-white/80">Now</span>
-        <div className="h-5 flex-1"><motion.div className="h-full rounded-full border-2 border-eli-charcoal bg-eli-yellow" style={{ width: afterWidth }} /></div>
-        <motion.span className="w-12 text-right text-sm font-bold" style={{ opacity: badgeOpacity }}>{to}</motion.span>
-      </div>
-      {pct >= 20 && <motion.span
-        className="eli-card inline-block origin-left -rotate-3 bg-eli-pink px-3 py-1 text-lg font-bold text-white"
-        style={{ opacity: badgeOpacity, scale: badgeScale }}
-      >
-        +{pct}%
-      </motion.span>}
-    </div>
+
+      {stat.context && <p className="mt-2 max-w-md text-lg font-medium sm:text-xl">{stat.context}</p>}
+    </motion.div>
   );
 }
 
 function Dots({ count }: { count: number }) {
   const p = useChapterProgress();
   return (
-    <div aria-hidden className="absolute bottom-24 left-5 flex gap-2 sm:left-10 lg:left-20">
+    <div aria-hidden className="absolute bottom-24 left-1/2 flex -translate-x-1/2 gap-2">
       {Array.from({ length: count }, (_, i) => <Dot key={i} i={i} count={count} p={p} />)}
     </div>
   );
@@ -153,18 +152,4 @@ function Dot({ i, count, p }: { i: number; count: number; p: MotionValue<number>
   const width = useTransform(p, range, [10, 34, 34, 10]);
   const opacity = useTransform(p, range, [0.4, 1, 1, 0.4]);
   return <motion.span className="h-2.5 rounded-full bg-white" style={{ width, opacity }} />;
-}
-
-function BigGear() {
-  const p = useChapterProgress();
-  const rotate = useTransform(p, [0, 1], [0, 360]);
-  return (
-    <motion.img
-      aria-hidden
-      src={shapes.gearIllustration}
-      alt=""
-      className="pointer-events-none absolute -bottom-40 -right-40 -z-10 w-[520px] opacity-25 sm:w-[700px]"
-      style={{ rotate }}
-    />
-  );
 }

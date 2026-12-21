@@ -5,12 +5,13 @@ import { AnimatePresence, motion } from "motion/react";
 import { Heart } from "lucide-react";
 import type { Edition } from "@/content/schema";
 import { Chapter } from "../primitives/Chapter";
-import { useSurprise } from "@/lib/surprises";
+import { HiddenGear, useSurprise } from "@/lib/surprises";
 
 const FULL = 24;
 
 /**
- * The ELI Pad Bank. A jar you fill with love: every tap drops a heart in.
+ * The town bank, ELI style: the Pad Bank. Make a deposit and a heart drops
+ * into the vault.
  */
 export function PadBank({ padBank }: { padBank: Edition["moments"]["padBank"] }) {
   const [hearts, setHearts] = useState(0);
@@ -21,22 +22,31 @@ export function PadBank({ padBank }: { padBank: Edition["moments"]["padBank"] })
     const n = hearts + 1;
     setHearts(n);
     burstAt(button.current, { kind: "hearts", count: 10 });
-    if (n === FULL) toast("The bank is full of love! 💕");
+    if (n === FULL) toast("The vault is full of love! 💕");
     else if (n === 5) toast("Every girl deserves to feel safe. 💗");
     else if (n > FULL && n % 10 === 0) toast("Okay, you're officially the sweetest. 🥹");
   };
 
   return (
-    <Chapter id="pad-bank" heading="And to wrap it up: the ELI Pad Bank." headingClassName="headline max-w-3xl">
-      <p className="mt-3 max-w-xl text-xl font-medium">
+    <Chapter
+      id="pad-bank"
+      heading="The ELI Pad Bank."
+      before={<p className="rule eyebrow mb-3 text-eli-yellow">And to wrap it up</p>}
+      headingClassName="display text-white [--display-size:clamp(2.4rem,6.4vw,4.8rem)]"
+      innerClassName="items-center text-center"
+    >
+      <p className="mt-3 max-w-xl text-lg font-medium sm:text-xl">
         With {padBank.partner}, so every girl feels safe when she needs an extra pad. 💕
       </p>
 
-      <div className="mt-8 flex flex-wrap items-end gap-8">
-        {/* The jar */}
-        <div className="relative h-64 w-48 sm:h-72 sm:w-56" aria-hidden>
-          <div className="absolute inset-x-[12%] top-0 h-6 rounded-md border-[3px] border-eli-charcoal bg-eli-pink" />
-          <div className="absolute inset-x-0 bottom-0 top-5 overflow-hidden rounded-[2rem] rounded-t-xl border-[3px] border-eli-charcoal bg-eli-pink/5">
+      <div className="relative mt-10 flex flex-col items-center gap-6 sm:flex-row sm:gap-12">
+        <HiddenGear id="bank" className="-left-10 top-0" />
+        {/* The bank: a little Western storefront with a vault of hearts */}
+        <div className="relative w-56 sm:w-64" aria-hidden>
+          <div className="plank mx-auto w-[86%] bg-white py-1.5 text-eli-charcoal">
+            <p className="western text-2xl">Bank</p>
+          </div>
+          <div className="relative mt-2 h-60 overflow-hidden rounded-t-[1.5rem] border-[3px] border-eli-charcoal bg-[#fff8ec] shadow-[4px_4px_0_#242423]">
             <div className="absolute inset-x-3 bottom-3 flex flex-wrap-reverse content-start justify-center gap-1">
               <AnimatePresence>
                 {Array.from({ length: Math.min(hearts, FULL) }, (_, i) => (
@@ -51,10 +61,8 @@ export function PadBank({ padBank }: { padBank: Edition["moments"]["padBank"] })
                 ))}
               </AnimatePresence>
             </div>
+            {hearts === 0 && <p className="absolute inset-x-0 top-1/3 text-sm font-bold text-eli-charcoal/40">The vault is empty… for now</p>}
           </div>
-          <span className="absolute left-1/2 top-1/3 -translate-x-1/2 -rotate-6 rounded-md border-2 border-eli-charcoal bg-white px-2 py-0.5 text-sm font-bold">
-            PAD BANK
-          </span>
         </div>
 
         <div>
@@ -62,14 +70,14 @@ export function PadBank({ padBank }: { padBank: Edition["moments"]["padBank"] })
             ref={button}
             type="button"
             onClick={give}
-            whileTap={{ scale: 0.85 }}
-            whileHover={{ scale: 1.05, rotate: -3 }}
-            className="eli-card inline-flex items-center gap-3 bg-eli-pink px-6 py-4 text-xl font-bold text-white"
+            whileTap={{ scale: 0.88 }}
+            whileHover={{ y: -3 }}
+            className="plank inline-flex items-center gap-3 bg-eli-yellow px-7 py-4 text-xl font-bold text-eli-charcoal"
           >
-            <Heart className="size-6 fill-white" aria-hidden /> Add some love
+            <Heart className="size-6 fill-eli-pink" aria-hidden /> Make a deposit
           </motion.button>
-          <p className="mt-3 text-sm font-medium opacity-70" aria-live="polite">
-            {hearts === 0 ? "Tap to fill the jar." : `${hearts} ${hearts === 1 ? "heart" : "hearts"} in the bank`}
+          <p className="mt-3 text-sm font-medium text-white/80" aria-live="polite">
+            {hearts === 0 ? "Tap to put some love in the vault." : `${hearts} ${hearts === 1 ? "heart" : "hearts"} deposited`}
           </p>
         </div>
       </div>

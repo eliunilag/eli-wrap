@@ -19,9 +19,15 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
   const lit = inView || run > 0;
 
   return (
-    <Chapter id="siwes" heading={`Let's Talk SIWES.`} headingClassName="display [--display-size:min(11vw,15dvh)]">
-      <p className="mt-2 text-xl font-medium sm:text-2xl">{siwes.month}. Ladies who&apos;ve interned at</p>
-      <div className="mt-3 flex flex-wrap gap-3">
+    <Chapter
+      id="siwes"
+      heading={`Let's Talk SIWES.`}
+      before={<p className="rule eyebrow mb-3 text-eli-yellow">Town hall · {siwes.month}</p>}
+      headingClassName="display text-white [--display-size:clamp(2.1rem,5.4vw,4.2rem)]"
+      innerClassName="items-center text-center"
+    >
+      <p className="mt-3 text-lg font-medium sm:text-xl">Hosted by ladies who&apos;ve interned at</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-3">
         {siwes.companies.map((c, i) => (
           <motion.span
             key={c}
@@ -32,36 +38,36 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
             whileInView={{ scale: 1, rotate: [-4, 3, -2][i % 3] }}
             viewport={{ once: true }}
             transition={{ type: "spring", stiffness: 300, damping: 12, delay: 0.2 + i * 0.15 }}
-            className="eli-card cursor-grab touch-none bg-white px-5 py-2 text-2xl font-bold sm:text-4xl"
+            className="plank western cursor-grab touch-none bg-white px-7 py-2 text-2xl text-eli-charcoal sm:text-3xl"
           >
             {c}
           </motion.span>
         ))}
       </div>
 
-      <div className="mt-10 grid items-center gap-8 lg:grid-cols-[auto_1fr]">
+      <div className="mt-10 flex flex-col items-center gap-6 lg:flex-row lg:gap-12">
         <div
           ref={grid}
           aria-hidden
-          className="grid w-[min(88vw,380px)] grid-cols-10 gap-1.5"
+          className="grid w-[min(80vw,300px)] grid-cols-10 gap-1"
           key={run}
         >
           {Array.from({ length: siwes.registrations }, (_, i) => (
             <motion.span
               key={i}
               className="aspect-square rounded-full border-2 border-eli-charcoal"
-              initial={{ backgroundColor: "rgba(36,36,35,0.08)", scale: 1 }}
-              animate={lit && i < siwes.attendance ? { backgroundColor: "#de3054", scale: [1, 1.35, 1] } : {}}
+              initial={{ backgroundColor: "rgba(255,255,255,0.25)", scale: 1 }}
+              animate={lit && i < siwes.attendance ? { backgroundColor: "#f1f333", scale: [1, 1.35, 1] } : {}}
               transition={{ delay: 0.3 + i * 0.025, duration: 0.35 }}
             />
           ))}
         </div>
-        <div>
-          <p className="text-2xl font-bold sm:text-4xl">
-            <span className="text-eli-purple">{siwes.registrations}+</span> registered.
+        <div className="lg:text-left">
+          <p className="headline">
+            {siwes.registrations}+ signed up.
           </p>
-          <p className="text-2xl font-bold sm:text-4xl">
-            <span className="text-eli-pink">{siwes.attendance}</span> pulled up. 🙌🏾
+          <p className="headline text-eli-yellow">
+            {siwes.attendance} pulled up. 🙌🏾
           </p>
           <button
             type="button"
@@ -70,9 +76,9 @@ export function Siwes({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
               burstAt(e.currentTarget, { count: 30 });
               toast("Roll call! 📋");
             }}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-eli-charcoal px-4 py-2 font-bold hover:bg-eli-charcoal hover:text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-white px-4 py-2 font-bold hover:bg-white hover:text-eli-pink"
           >
-            <RotateCcw className="size-4" aria-hidden /> Take the register again
+            <RotateCcw className="size-4" aria-hidden /> Roll call again
           </button>
         </div>
       </div>

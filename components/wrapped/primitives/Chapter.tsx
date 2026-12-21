@@ -18,6 +18,7 @@ export const themeColor: Record<Theme, string> = {
   periwinkle: "var(--color-eli-periwinkle)",
   orange: "var(--color-eli-orange)",
   teal: "var(--color-eli-teal)",
+  blush: "var(--color-eli-blush)",
 };
 
 /**
@@ -33,7 +34,7 @@ export function Chapter({
   id,
   heading,
   headingClassName = "headline",
-  hideLabel = false,
+  before,
   level = 2,
   pin,
   className = "",
@@ -43,7 +44,8 @@ export function Chapter({
   id: ChapterId;
   heading: React.ReactNode;
   headingClassName?: string;
-  hideLabel?: boolean;
+  /** Rendered above the heading (e.g. a small eyebrow line). */
+  before?: React.ReactNode;
   /** The opening chapter is the page's h1; all others are h2. */
   level?: 1 | 2;
   /** Pin for this many screen-heights of scrolling. */
@@ -68,6 +70,7 @@ export function Chapter({
 
   const content = (
     <>
+      {before}
       <H id={headingId} data-chapter-heading tabIndex={-1} className={`${headingClassName} max-w-5xl outline-none`}>
         {heading}
       </H>

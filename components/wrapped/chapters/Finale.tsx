@@ -1,30 +1,30 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion } from "motion/react";
-import { Gift, PartyPopper } from "lucide-react";
+import { motion, useTransform } from "motion/react";
+import { DoorOpen } from "lucide-react";
 import { useSurprise } from "@/lib/surprises";
 import { track } from "@/lib/analytics";
 import type { Edition } from "@/content/schema";
 import { brand } from "@/content/brand";
-import { Chapter } from "../primitives/Chapter";
+import { Chapter, useChapterProgress } from "../primitives/Chapter";
 import { BigStatement } from "../primitives/BigStatement";
 import { Reveal } from "../primitives/Reveal";
-import { Shape, shapes } from "../primitives/Shapes";
 import { Burst } from "../primitives/Burst";
 import { goToChapter } from "@/lib/navigation";
+import { NightSky } from "../SaloonDoors";
 
-const popLines = [
-  "Pop! Happy 2026, ELI!",
-  "Another one! 🎉",
-  "You really like confetti, huh?",
-  "Okay, one more…",
-  "The cleaners will not be happy.",
-  "Fine. Infinite confetti. You earned it.",
+const hatLines = [
+  "Yeehaw! 🤠",
+  "Hats in the air!",
+  "Another one! ⭐",
+  "You really love a celebration, huh?",
+  "The sheriff says that's enough… just kidding.",
+  "Fine. Infinite yeehaws. You earned it.",
 ];
 
-/** A party popper you can pull as many times as you like. */
-function Popper() {
+/** Throw your hat in the air, as many times as you like. */
+function HatToss() {
   const { burstAt, toast } = useSurprise();
   const ref = useRef<HTMLButtonElement>(null);
   const [n, setN] = useState(0);
@@ -32,40 +32,48 @@ function Popper() {
     <motion.button
       ref={ref}
       type="button"
-      whileHover={{ rotate: -8, scale: 1.05 }}
-      whileTap={{ scale: 0.9, rotate: 12 }}
+      whileHover={{ y: -3 }}
+      whileTap={{ scale: 0.9, rotate: -8 }}
       onClick={() => {
-        burstAt(ref.current, { count: 120 + n * 20, power: 1.3 });
-        toast(popLines[Math.min(n, popLines.length - 1)]);
+        burstAt(ref.current, { count: 110 + n * 20, power: 1.3, kind: n % 2 ? "confetti" : "stars" });
+        toast(hatLines[Math.min(n, hatLines.length - 1)]);
         setN(n + 1);
-        track("surprise", { what: "popper" });
+        track("surprise", { what: "hat_toss" });
       }}
-      className="eli-card mt-12 inline-flex w-fit items-center gap-3 bg-eli-yellow px-6 py-4 text-xl font-bold text-eli-charcoal"
+      className="plank mt-10 inline-flex items-center gap-3 bg-eli-yellow px-7 py-4 text-xl font-bold text-eli-charcoal"
     >
-      <PartyPopper className="size-7" aria-hidden /> Pop the confetti
+      <span aria-hidden className="text-2xl">🤠</span> Throw your hat
     </motion.button>
   );
 }
 
+/** Ride off into 2027: night falls over the hills, the sun sets, see you next year. */
 export function Finale({ edition }: { edition: Edition }) {
   const f = edition.finale;
   return (
-    <Chapter id="finale" heading={f.kicker} headingClassName="text-2xl font-bold sm:text-3xl">
-      <BigStatement lines={f.lines} className="display mt-6 [--display-size:13vw]" stagger={0.25} />
-      <Reveal className="mt-16 max-w-3xl">
-        <p className="headline">{f.turn}</p>
-        <p className="mt-4 text-xl">{f.closing}</p>
-      </Reveal>
-      <Reveal className="mt-14 flex items-center gap-5">
-        {/* Stamp alone is allowed; never the logotype alone. Official file, ≥ 70px. */}
-        <img src={brand.logo.stampPink} alt="ELI" width={96} height={93} className="w-[96px]" />
-        <div>
-          <p className="display text-eli-yellow" style={{ ["--display-size" as string]: "6vw" }}>{f.signoff}</p>
-          <p className="mt-1 font-medium">{brand.handle} · {brand.university}</p>
-        </div>
+    <Chapter
+      id="finale"
+      heading={f.kicker}
+      headingClassName="text-xl font-medium text-white/85 sm:text-2xl"
+      innerClassName="items-center text-center text-white pb-[44dvh]!"
+    >
+      <NightSky className="-z-20" />
+      <Sunset />
+      <BigStatement lines={f.lines} className="display mt-6 [--display-size:clamp(2.6rem,7.4vw,5.8rem)]" stagger={0.25} />
+      <Reveal className="mt-12 max-w-2xl">
+        <p className="rule eyebrow text-eli-yellow">Next stop</p>
+        <p className="headline mt-4">{f.turn}</p>
+        <p className="western mt-5 text-3xl text-[#ff9db3] sm:text-4xl">{f.closing}</p>
       </Reveal>
 
-      <Popper />
+      <HatToss />
+
+      <Reveal className="mt-14 flex flex-col items-center gap-3">
+        {/* Stamp alone is allowed; never the logotype alone. Official file, ≥ 70px. */}
+        <img src={brand.logo.stampPink} alt="ELI" width={88} height={85} className="w-[88px]" />
+        <p className="western text-2xl text-eli-yellow">{f.signoff}</p>
+        <p className="text-sm font-medium text-white/75">{brand.handle} · {brand.university}</p>
+      </Reveal>
 
       <button
         type="button"
@@ -73,14 +81,29 @@ export function Finale({ edition }: { edition: Edition }) {
           goToChapter("opening", true);
           dispatchEvent(new Event("eli-wrapped:rewrap"));
         }}
-        className="mt-10 inline-flex w-fit items-center gap-2 font-bold underline decoration-2 underline-offset-4"
+        className="mt-10 inline-flex items-center gap-2 font-bold underline decoration-2 underline-offset-4"
       >
-        <Gift className="size-4" aria-hidden /> Wrap it up again
+        <DoorOpen className="size-4" aria-hidden /> Ride again from the top
       </button>
 
       <Burst />
-      <Shape src={shapes.star4} className="right-[8%] top-[14%]" size={120} parallax={200} spin={180} />
-      <Shape src={shapes.cylinder} className="bottom-[22%] right-[6%] hidden lg:block" size={120} parallax={-160} spin={-60} />
     </Chapter>
+  );
+}
+
+function Sunset() {
+  const p = useChapterProgress();
+  const y = useTransform(p, [0, 1], ["-20%", "30%"]);
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-[50dvh] overflow-hidden">
+      <motion.div
+        style={{ y }}
+        className="absolute -bottom-[22%] left-1/2 aspect-square w-[min(70vw,420px)] -translate-x-1/2 rounded-full bg-[linear-gradient(180deg,#f1f333_0%,#ff9db3_55%,#de3054_100%)] opacity-90"
+      />
+      <svg viewBox="0 0 1440 300" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-[35%] w-full">
+        <path d="M0 150 C220 70 420 190 700 120 C980 50 1200 170 1440 110 L1440 300 L0 300 Z" fill="#7340ea" />
+        <path d="M0 220 C300 160 520 260 820 200 C1080 150 1260 240 1440 200 L1440 300 L0 300 Z" fill="#242423" />
+      </svg>
+    </div>
   );
 }

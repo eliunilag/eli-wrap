@@ -8,18 +8,20 @@
  * Scope (decided by the Chair, 19 Dec 2026): a Wrapped of the YEAR, not a biography of ELI.
  * History and identity chapters were removed; every chapter is about 2026.
  */
-export type Theme = "pink" | "purple" | "charcoal" | "white" | "yellow" | "periwinkle" | "orange" | "teal";
+export type Theme = "pink" | "purple" | "charcoal" | "white" | "yellow" | "periwinkle" | "orange" | "teal" | "blush";
 
+// 2026 story (pink cowgirl Western): walk into town, meet the new sheriff and her
+// posse, see what went down, ride off into 2027. Two-tone pink/blush between
+// night-sky bookends.
 export const chapters = [
-  { id: "opening", title: "ELI Wrapped", theme: "charcoal" },
-  { id: "new-sheriff", title: "A new sheriff in town", theme: "pink" },
-  { id: "numbers", title: "We grew", theme: "purple" },
-  { id: "elimas", title: "ELiMAS", theme: "charcoal" },
-  { id: "siwes", title: "Let's Talk SIWES", theme: "yellow" },
-  { id: "spotlight", title: "WCW & Volunteer of the Month", theme: "periwinkle" },
-  { id: "outside", title: "We were outside!", theme: "pink" },
-  { id: "pad-bank", title: "The ELI Pad Bank", theme: "white" },
-  { id: "finale", title: "Be there, girlies", theme: "purple" },
+  { id: "opening", title: "Welcome to ELI Town", theme: "charcoal" },
+  { id: "new-sheriff", title: "A new sheriff in town", theme: "blush" },
+  { id: "numbers", title: "The town grew", theme: "pink" },
+  { id: "elimas", title: "The first ELiMAS", theme: "blush" },
+  { id: "siwes", title: "Town hall: Let's Talk SIWES", theme: "pink" },
+  { id: "most-wanted", title: "Most wanted", theme: "blush" },
+  { id: "pad-bank", title: "The ELI Pad Bank", theme: "pink" },
+  { id: "finale", title: "Ride into 2027", theme: "charcoal" },
 ] as const satisfies readonly { id: string; title: string; theme: Theme }[];
 
 export type ChapterId = (typeof chapters)[number]["id"];
