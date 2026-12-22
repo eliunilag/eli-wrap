@@ -96,7 +96,10 @@ function Intro() {
         transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.5 }}
       >
         <p className="eyebrow text-eli-yellow"><ELi /> Wrapped</p>
-        <h1 className="display mt-3 [--display-size:clamp(2.6rem,11vw,3.6rem)]">Your 100 days<br />are ready.</h1>
+        <h1 className="display mt-3 [--display-size:clamp(2.6rem,11vw,3.6rem)]">
+          Our 100 days<br />in office{" "}
+          <Heart aria-label="with love" className="inline size-[0.8em] fill-eli-pink align-[-0.08em] text-eli-pink" />
+        </h1>
         <motion.p
           className="mt-6 inline-block rounded-full bg-white px-6 py-3 text-lg font-bold text-eli-charcoal"
           animate={{ scale: [1, 1.06, 1] }}
@@ -122,7 +125,7 @@ function Title({ edition }: { edition: Edition }) {
       <div aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
         <div className="blob size-[90%] opacity-60 blur-2xl" />
       </div>
-      <HiddenGear id="opening" className="right-[8%] top-[6%]" />
+      <HiddenGear id="opening" className="right-[8%] top-[13%]" />
       <div className="relative">
         <Lines>
           {[
@@ -288,9 +291,8 @@ function SiwesIntro({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
     <>
       <Lines>
         {[
-          <p key="k" className="text-xl font-bold">First up, the big one:</p>,
           <h2 key="h" className="display mt-2 [--display-size:clamp(3.2rem,16vw,5.6rem)]">Let&apos;s Talk SIWES.</h2>,
-          <p key="p" className="mt-6 text-lg font-medium">Hosted by ladies who&apos;ve interned at</p>,
+          <p key="p" className="mt-6 text-lg font-medium">We had ladies who interned at</p>,
         ]}
       </Lines>
       <div className="mt-4 flex flex-wrap justify-center gap-3" data-interactive>
@@ -309,6 +311,39 @@ function SiwesIntro({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
           </motion.span>
         ))}
       </div>
+    </>
+  );
+}
+
+function SiwesFlyer({ flyer }: { flyer: Edition["moments"]["siwes"]["flyer"] }) {
+  useEffect(() => {
+    const t = setTimeout(() => sfx.pop(), 350);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <>
+      <motion.p className="mb-5 text-2xl font-bold" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+        First up, the big one 👀
+      </motion.p>
+      <motion.img
+        src={`${flyer.image}-640.webp`}
+        srcSet={`${flyer.image}-640.webp 640w, ${flyer.image}-1280.webp 1280w`}
+        sizes="(max-width: 480px) 86vw, 400px"
+        alt={flyer.alt}
+        draggable={false}
+        className="aspect-square w-[min(86vw,400px,56dvh)] rounded-[1.25rem] object-cover shadow-[0_24px_60px_rgb(0_0_0/0.55)]"
+        initial={{ opacity: 0, scale: 0.2, rotate: -18, y: 120 }}
+        animate={{ opacity: 1, scale: 1, rotate: -3, y: 0 }}
+        transition={{ type: "spring", stiffness: 180, damping: 13, delay: 0.3 }}
+      />
+      <motion.p
+        className="mt-6 rounded-full bg-eli-yellow px-5 py-2 text-lg font-bold text-eli-charcoal"
+        initial={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1, rotate: 2 }}
+        transition={{ type: "spring", delay: 1.1 }}
+      >
+        {flyer.date} · {flyer.venue}
+      </motion.p>
     </>
   );
 }
@@ -355,7 +390,7 @@ function PadJar({ partner }: { partner: string }) {
   };
   return (
     <>
-      <HiddenGear id="bank" className="left-[6%] top-[4%]" />
+      <HiddenGear id="bank" className="left-[5%] top-[13%]" />
       <p className="text-lg font-medium">With {partner}, so every girl feels safe when she needs an extra pad.</p>
       <div className="relative mt-6 w-44" aria-hidden>
         <div className="mx-auto h-4 w-[70%] rounded-t-xl bg-eli-yellow" />
@@ -454,7 +489,7 @@ export function buildScreens(edition: Edition): Screen[] {
   const f = edition.finale;
 
   return [
-    { id: "start", part: "intro", partLabel: "", label: "Your 100 days are ready. Tap to start", theme: "charcoal", render: () => <Intro /> },
+    { id: "start", part: "intro", partLabel: "", label: "Our 100 days in office. Tap to start", theme: "charcoal", render: () => <Intro /> },
     { id: "opening", part: "intro", partLabel: "ELi Wrapped", label: `ELi Wrapped: 100 days, October to December ${edition.year}`, theme: "charcoal", sound: "win", duration: 2.2, render: () => <Title edition={edition} /> },
 
     { id: "new-sheriff", part: "team", partLabel: "The team", label: "A new sheriff is in town", theme: "pink", render: () => <SheriffLine /> },
@@ -481,15 +516,20 @@ export function buildScreens(edition: Edition): Screen[] {
     { id: "october-girl-child", part: "october", partLabel: "October", label: girlChild.title, theme: "orange", render: () => <PostScreen post={girlChild} kicker="And we celebrated every girl." /> },
 
     { id: "november", part: "november", partLabel: "November", label: "Welcome to November", theme: "periwinkle", sound: "month", render: () => <MonthIntro month={1} name="November" done="That's October done" line="It was a big one. 👀" /> },
+    { id: "november-siwes-flyer", part: "november", partLabel: "November", label: "Let's Talk SIWES flyer", theme: "purple", render: () => <SiwesFlyer flyer={m.siwes.flyer} /> },
     { id: "november-siwes", part: "november", partLabel: "November", label: "Let's Talk SIWES", theme: "charcoal", render: () => <SiwesIntro siwes={m.siwes} /> },
     { id: "november-siwes-turnout", part: "november", partLabel: "November", label: `${m.siwes.registrations}+ signed up, ${m.siwes.attendance} pulled up`, theme: "charcoal", duration: 2.6, render: () => <SiwesTurnout siwes={m.siwes} /> },
     { id: "november-volunteer", part: "november", partLabel: "November", label: `Volunteer of the Month: ${votm.title}`, theme: "periwinkle", render: () => <PostScreen post={votm} kicker="Volunteer of the Month is back! 🙌🏾" /> },
     {
       id: "november-wcw", part: "november", partLabel: "November", label: `Woman Crush Wednesday: ${wcwNov.title}`, theme: "periwinkle",
-      render: () => (<><HiddenGear id="wanted" className="right-[6%] top-[2%]" /><PostScreen post={wcwNov} kicker="And another WCW 💕" /></>),
+      render: () => (<><HiddenGear id="wanted" className="right-[5%] top-[13%]" /><PostScreen post={wcwNov} kicker="And another WCW 💕" /></>),
     },
 
     { id: "december", part: "december", partLabel: "December", label: "Welcome to December", theme: "yellow", sound: "month", render: () => <MonthIntro month={2} name="December" done="That's November done" line="Saving the sweetest for last. 🎄" /> },
+    ...m.december.map((post, k): Screen => ({
+      id: `december-${post.id}`, part: "december", partLabel: "December", label: post.title, theme: "yellow",
+      render: () => <PostScreen post={post} kicker={k === 0 ? "First, December's WCW 💕" : undefined} />,
+    })),
     {
       id: "december-elimas", part: "december", partLabel: "December", label: "ELiMAS, a first since ELi began", theme: "yellow",
       render: () => (
@@ -528,6 +568,21 @@ export function buildScreens(edition: Edition): Screen[] {
           ]}
         </Lines>
       ),
+    },
+    {
+      id: "for-the-girls", part: "end", partLabel: "100 days", label: f.motto, theme: "pink",
+      render: () => {
+        const [line, hearts] = [f.motto.replace(/\s*💕$/, ""), f.motto.match(/💕$/) ? " 💕" : ""];
+        return (
+          <Lines gap={0.5}>
+            {line.split(", ").map((part, k, all) => (
+              <p key={part} className={`display [--display-size:clamp(2.4rem,12vw,4rem)] ${k === 0 ? "" : "mt-3"} ${k === all.length - 1 ? "text-eli-yellow" : ""}`}>
+                {part.replace(/\.$/, "")}{k < all.length - 1 ? "," : "."}{k === all.length - 1 ? hearts : ""}
+              </p>
+            ))}
+          </Lines>
+        );
+      },
     },
     { id: "see-you-in-2027", part: "end", partLabel: "See you in 2027", label: `${f.turn} ${f.closing}`, theme: "purple", render: ({ go }) => <Goodbye finale={f} go={go} /> },
   ];
