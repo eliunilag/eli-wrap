@@ -18,16 +18,18 @@ type Gift = { big?: string; small: string; paper: string; ribbon: string };
  * Very little text on screen until the visitor plays.
  */
 export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
+  // Four facts, five empty boxes that just burst with confetti, mixed up.
+  const empty = (paper: string, ribbon: string): Gift => ({ small: "", paper, ribbon });
   const gifts: Gift[] = [
     { big: `${elimas.gifts}+`, small: "gifts", paper: "bg-eli-pink", ribbon: "bg-eli-yellow" },
-    { big: String(elimas.sponsors), small: "sponsors", paper: "bg-eli-purple", ribbon: "bg-eli-yellow" },
-    { small: "🎄", paper: "bg-eli-purple", ribbon: "bg-eli-pink" },
-    { big: String(elimas.girls), small: "girls came", paper: "bg-white", ribbon: "bg-eli-pink" },
-    { small: "Christmas came early 🎅🏾", paper: "bg-white", ribbon: "bg-eli-purple" },
-    { big: elimas.giftsEach, small: "gifts each. Every girl won!", paper: "bg-eli-teal", ribbon: "bg-eli-yellow" },
-    { small: "Thank you, sponsors! 💕", paper: "bg-white", ribbon: "bg-eli-pink" },
-    { small: "A first for ELi ✨", paper: "bg-eli-pink", ribbon: "bg-eli-teal" },
-    { small: "Made with love 💕", paper: "bg-eli-purple", ribbon: "bg-white" },
+    empty("bg-eli-purple", "bg-eli-yellow"),
+    { big: String(elimas.sponsors), small: "sponsors", paper: "bg-white", ribbon: "bg-eli-purple" },
+    empty("bg-white", "bg-eli-pink"),
+    empty("bg-eli-teal", "bg-eli-yellow"),
+    { big: String(elimas.girls), small: "girls came", paper: "bg-eli-purple", ribbon: "bg-eli-pink" },
+    empty("bg-eli-pink", "bg-white"),
+    { big: elimas.giftsEach, small: "gifts each", paper: "bg-eli-teal", ribbon: "bg-white" },
+    empty("bg-white", "bg-eli-purple"),
   ];
   const [opened, setOpened] = useState<boolean[]>(() => gifts.map(() => false));
   const { burst, toast } = useSurprise();
@@ -41,7 +43,8 @@ export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
     setOpened(next);
     sfx.pop();
     const r = el.getBoundingClientRect();
-    burst({ x: r.left + r.width / 2, y: r.top + r.height / 3, count: 40 });
+    const isEmpty = !gifts[i].big;
+    burst({ x: r.left + r.width / 2, y: r.top + r.height / 3, count: isEmpty ? 90 : 40, power: isEmpty ? 1.3 : 1 });
     track("surprise", { what: "elimas_gift" });
     if (next.every(Boolean)) {
       setTimeout(() => {
@@ -54,7 +57,7 @@ export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
 
   return (
     <>
-      <HiddenGear id="elimas" className="right-[4%] top-[0%]" />
+      <HiddenGear id="elimas" className="right-[5%] top-[13%]" />
       <p className="text-2xl font-bold">Go on, open them 🎁</p>
       <p className="mt-1 text-sm font-medium text-eli-charcoal/60" aria-live="polite">
         {count === 0 ? "Tap a present" : `${count} of ${gifts.length} opened`}
@@ -78,7 +81,7 @@ function Present({ gift, index, opened, onOpen }: { gift: Gift; index: number; o
       ref={ref}
       type="button"
       onClick={() => ref.current && onOpen(ref.current)}
-      aria-label={opened ? `${gift.big ?? ""} ${gift.small}` : "Open this present"}
+      aria-label={opened ? (gift.big ? `${gift.big} ${gift.small}` : "Empty, just confetti!") : "Open this present"}
       className="relative block aspect-square w-full cursor-pointer"
       initial={{ opacity: 0, y: 40, rotate: 0 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -96,7 +99,7 @@ function Present({ gift, index, opened, onOpen }: { gift: Gift; index: number; o
       <div className={`absolute inset-x-[6%] bottom-0 top-[22%] overflow-hidden rounded-xl border-[3px] border-eli-charcoal ${gift.paper}`}>
         <div className={`absolute inset-y-0 left-1/2 w-[14%] -translate-x-1/2 border-x-[3px] border-eli-charcoal ${gift.ribbon}`} />
         <AnimatePresence>
-          {opened && (
+          {opened && gift.big && (
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}

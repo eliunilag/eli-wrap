@@ -240,7 +240,14 @@ export const edition2026: Edition = {
   // Source: Chair's update to the team, 18 Dec 2026.
   moments: {
     elimas: { gifts: 300, sponsors: 18, girls: 120, giftsEach: "2–3" },
-    siwes: { month: "November", companies: ["Bloomberg", "MTN", "Shell"], registrations: 100, attendance: 65 },
+    siwes: { month: "November", companies: ["Bloomberg", "MTN", "Shell"], registrations: 100, attendance: 65,
+      flyer: {
+        image: "/wrapped/posts/siwes-flyer",
+        alt: "Let's Talk SIWES flyer: a live discussion on SIWES and industrial training, with panelists Kehinde Adegboye, Aliyah Ogunyemi, Farida Momoh and Ugbuku Ewomazino Hillary. Google Meet, 21 November 2026.",
+        date: "21 November",
+        venue: "Google Meet",
+      },
+    },
     // Source: ELi's own posts on @eliunilag, supplied by the web team, 21 Dec 2026.
     october: [
       {
@@ -286,13 +293,24 @@ export const edition2026: Edition = {
         alt: "ELi's November Volunteer of the Month post featuring Darasimi Obayemi, Content Team Lead.",
       },
     ],
+    december: [
+      {
+        id: "wcw-december",
+        tag: "Woman Crush Wednesday",
+        title: "Ahmed Aisha",
+        caption: "Applied Physics student, student leader and tech enthusiast. Her message to ELi ladies: don't be afraid to take up space. 💕",
+        image: "/wrapped/posts/wcw-december-aisha",
+        alt: "ELi's December Woman Crush Wednesday post featuring Ahmed Aisha.",
+      },
+    ],
     padBank: { partner: "ULES" },
   },
 
   finale: {
     kicker: "And that's just the first 100 days.",
     lines: ["We grew.", "We showed up.", "We're just getting started."],
-    turn: "2027, we can't wait to see what you've got for us.",
+    motto: "Government for the girls, by the girls, with the girls. 💕",
+    turn: "2027? You don't want to miss what's in store, because we're cooking. 🔥",
     closing: "Be there, girlies. 💕",
     signoff: "This is ELi.",
   },
