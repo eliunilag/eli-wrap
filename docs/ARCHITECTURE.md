@@ -408,6 +408,7 @@ The opening uses **yellow, not pink**: the horizontal logo's "Engineering Ladies
 ### Graphic language
 
 - **Signature curvy lines** and the **illustration library** (`Brand Assets/Illustrations`: gear, goggles, hard cap; `Brand Assets/Assets`: cylinder, ruler, gear, stars) are used for the moving background shapes. Don't invent new illustrations: additions need approval from the Design Team Lead, the Vice Chair for Design and the Chair.
+- **How they move:** `components/wrapped/story/Friends.tsx` animates the official artwork (hop, punch, mesh, twinkle, drift). The artwork itself is unchanged: no faces or new characters without approval. Loops are CSS transforms and stop for visitors who prefer less motion. The logo never moves with them.
 - **Bold charcoal outlines and solid offset shadows** (no blur) on cards and number tiles echo the stamp and the colour-palette artwork, e.g. `box-shadow: 6px 6px 0 var(--eli-charcoal)`. ⚠ This is never applied to the logo itself.
 - **Icons:** used sparingly, preferably in the primary pink. Social icons come from `Brand Assets/Assets` (Instagram, LinkedIn, X/Twitter, Facebook).
 

@@ -7,6 +7,7 @@ import { useMotionPref } from "@/lib/motion-pref";
 import { isMuted, onMutedChange, prepareMusic, setMuted, setScene, setTrack, sfx, unlockSound } from "@/lib/sound";
 import { track } from "@/lib/analytics";
 import { ScreenProgress } from "./progress";
+import { Sweep, usePreloadArt } from "./Friends";
 import type { Track } from "@/content/schema";
 import type { Screen } from "./screens";
 
@@ -30,6 +31,9 @@ export function Story({ screens, music }: { screens: Screen[]; music?: Track }) 
   const progress = useMotionValue(0);
   const live = useRef<HTMLParagraphElement>(null);
   const screen = screens[i];
+  usePreloadArt();
+  // Sweep the colours across only when moving forward into a new part.
+  const newPart = dir > 0 && i > 0 && screens[i - 1].part !== screen.part;
 
   // Open on the screen named in the link (#october-intro), after hydration.
   useEffect(() => {
@@ -114,7 +118,7 @@ export function Story({ screens, music }: { screens: Screen[]; music?: Track }) 
         </div>
 
         <div
-          className={`theme-${screen.theme} relative mx-auto flex h-dvh w-full max-w-[480px] select-none flex-col overflow-hidden transition-colors duration-500 sm:my-[2dvh] sm:h-[96dvh] sm:rounded-[2rem] sm:shadow-2xl`}
+          className={`theme-${screen.theme} relative isolate mx-auto flex h-dvh w-full max-w-[480px] select-none flex-col overflow-hidden transition-colors duration-500 sm:my-[2dvh] sm:h-[96dvh] sm:rounded-[2rem] sm:shadow-2xl`}
           onClick={onTap}
         >
           {/* Top: progress + controls */}
@@ -161,9 +165,9 @@ export function Story({ screens, music }: { screens: Screen[]; music?: Track }) 
                 key={screen.id}
                 custom={dir}
                 variants={{
-                  enter: (d: number) => ({ opacity: 0, x: d * 40 }),
-                  center: { opacity: 1, x: 0 },
-                  exit: (d: number) => ({ opacity: 0, x: d * -40 }),
+                  enter: (d: number) => ({ opacity: 0, x: d * 60, rotate: d * 3, scale: 0.94 }),
+                  center: { opacity: 1, x: 0, rotate: 0, scale: 1 },
+                  exit: (d: number) => ({ opacity: 0, x: d * -60, rotate: d * -3, scale: 0.94 }),
                 }}
                 initial="enter"
                 animate="center"
@@ -175,6 +179,8 @@ export function Story({ screens, music }: { screens: Screen[]; music?: Track }) 
               </motion.main>
             </AnimatePresence>
           </ScreenProgress.Provider>
+
+          {newPart && !reduced && <Sweep key={screen.id} />}
 
           {/* "Tap to continue" until they get the hang of it */}
           <AnimatePresence>
