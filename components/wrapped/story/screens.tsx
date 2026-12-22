@@ -11,6 +11,7 @@ import { track } from "@/lib/analytics";
 import { useScreenProgress } from "./progress";
 import { Orbit } from "./Orbit";
 import { Gifts } from "./Gifts";
+import { Bouncy, Drift, Friend, Gears, Stickers, type ArtName } from "./Friends";
 
 type Theme = "pink" | "purple" | "white" | "yellow" | "periwinkle" | "orange" | "teal";
 type Api = { next: () => void; go: (i: number) => void };
@@ -97,10 +98,12 @@ function Intro() {
         animate={{ scale: 1, rotate: -3, opacity: 1 }}
         transition={{ type: "spring", stiffness: 220, damping: 14, delay: 0.5 }}
       >
+        <Friend art="pinkHat" from="top" loop="hop" delay={1} className="-top-14 right-3 z-10 w-24" />
+        <Friend art="star" loop="twinkle" delay={1.4} className="-bottom-6 -left-5 z-10 w-14" />
         <p className="eyebrow text-eli-pink"><ELi /> Wrapped</p>
         <h1 className="display mt-3 [--display-size:clamp(2.6rem,11vw,3.6rem)]">
           Our 100 days<br />in office{" "}
-          <Heart aria-label="with love" className="inline size-[0.8em] fill-eli-pink align-[-0.08em] text-eli-pink" />
+          <Heart aria-label="with love" className="loop-beat inline size-[0.8em] fill-eli-pink align-[-0.08em] text-eli-pink" />
         </h1>
         <motion.p
           className="mt-6 inline-block rounded-full bg-eli-pink px-6 py-3 text-lg font-bold text-white"
@@ -119,6 +122,9 @@ function SheriffLine() {
   return (
     <>
       <HiddenGear id="opening" className="right-[8%] top-[13%]" />
+      <Friend art="hat" from="top" loop="hop" delay={1.1} flow className="mb-3 w-32" />
+      <Friend art="star" loop="twinkle" delay={1.5} className="left-[9%] top-[18%] w-10" />
+      <Friend art="fist" from="bottom" loop="punch" delay={1.3} className="-bottom-3 right-[2%] w-20" />
     <h2 className="display [--display-size:clamp(3rem,15vw,5.4rem)]">
       {words.map((w, k) => (
         <motion.span
@@ -144,6 +150,9 @@ function Team({ team }: { team: Edition["team"] }) {
   return (
     <>
       <HiddenGear id="sheriff" className="bottom-[8%] left-[6%]" />
+      <Friend art="star" loop="twinkle" delay={0.6} className="left-[24%] top-[11%] w-7" />
+      <Friend art="star" loop="twinkle" delay={0.9} className="right-[20%] top-[10%] w-9" />
+      <Friend art="star" loop="twinkle" delay={1.2} className="bottom-[11%] right-[14%] w-8" />
       <motion.p className="mb-4 text-xl font-bold" style={{ opacity: line }}>
         …and she&apos;s got her pink tablers with her.
       </motion.p>
@@ -157,17 +166,18 @@ function Team({ team }: { team: Edition["team"] }) {
   );
 }
 
-function StatScreen({ stat }: { stat: Stat }) {
+function StatScreen({ stat, icon, colours }: { stat: Stat; icon: "chat" | "heart" | "note"; colours: string[] }) {
   const p = useScreenProgress();
   const { burst, toast } = useSurprise();
   const grow = useTransform(p, [0.15, 0.75], [0, 1], { clamp: true });
   const [n, setN] = useState(stat.from ?? 0);
   const landed = useRef(false);
+  const [jelly, setJelly] = useState(false);
   useMotionValueEvent(grow, "change", (g) => {
     if (stat.value === null) return;
     const from = stat.from ?? 0;
     setN(Math.round(from + (stat.value - from) * (1 - Math.pow(1 - g, 3))));
-    if (g >= 1 && !landed.current) { landed.current = true; sfx.stat(); }
+    if (g >= 1 && !landed.current) { landed.current = true; setJelly(true); sfx.stat(); }
   });
   const strike = useTransform(p, [0.05, 0.2], [0, 1], { clamp: true });
   const badge = useTransform(p, [0.75, 0.9], [0, 1], { clamp: true });
@@ -176,6 +186,7 @@ function StatScreen({ stat }: { stat: Stat }) {
 
   return (
     <>
+      <Drift icons={[icon]} colours={colours} />
       <p className="eyebrow text-eli-yellow">{stat.label}</p>
       {stat.lead && <p className="mt-3 text-xl font-medium">{stat.lead}</p>}
       {stat.from !== undefined && (
@@ -195,6 +206,8 @@ function StatScreen({ stat }: { stat: Stat }) {
             if (stat.from !== undefined && stat.value !== null) toast(`Ding! 💬 ${stat.value - stat.from} new faces.`);
           }}
           whileTap={{ scale: 0.94 }}
+          animate={jelly ? { scaleX: [1, 1.18, 0.92, 1.05, 1], scaleY: [1, 0.8, 1.12, 0.96, 1] } : undefined}
+          transition={{ duration: 0.7 }}
           className="display tabular-nums text-eli-yellow [--display-size:clamp(6rem,34vw,10rem)]"
           aria-label={`${stat.value} ${stat.label}`}
         >
@@ -221,15 +234,41 @@ function StatScreen({ stat }: { stat: Stat }) {
 function MonthIntro({ month, name, done, line, dark = false }: { month: 0 | 1 | 2; name: string; done?: string; line?: string; dark?: boolean }) {
   return (
     <>
+      <MonthFriends month={month} />
       <MonthPills month={month} dark={dark} />
       <Lines gap={0.45}>
         {[
           ...(done ? [<p key="d" className="mb-4 text-lg font-bold opacity-80">{done} ✔️</p>] : []),
           <p key="w" className="text-2xl font-bold">Welcome to</p>,
-          <h2 key="n" className="display [--display-size:clamp(3.6rem,19vw,6.5rem)]">{name}.</h2>,
+          <h2 key="n" className="display [--display-size:clamp(3.6rem,19vw,6.5rem)]"><Bouncy text={`${name}.`} delay={0.6} /></h2>,
           ...(line ? [<p key="l" className="mt-4 text-xl font-medium">{line}</p>] : []),
         ]}
       </Lines>
+    </>
+  );
+}
+
+/** Each month has its own little cast. */
+function MonthFriends({ month }: { month: 0 | 1 | 2 }) {
+  if (month === 0) return (
+    <>
+      <Gears className="-bottom-5 left-[8%] w-28" />
+      <Friend art="fist" from="bottom" loop="punch" delay={0.9} className="-bottom-3 right-[8%] w-24" />
+      <Friend art="hat" from="top" loop="sway" delay={0.6} className="right-[10%] top-[14%] w-24" />
+    </>
+  );
+  if (month === 1) return (
+    <>
+      <Friend art="goggles" from="top" loop="bob" delay={0.6} className="right-[9%] top-[15%] w-28" />
+      <Friend art="pinkHat" from="left" loop="hop" delay={0.8} className="bottom-[5%] left-[8%] w-28" />
+      <Friend art="spanner" from="right" loop="tighten" delay={1} className="bottom-[9%] right-[7%] w-32" />
+    </>
+  );
+  return (
+    <>
+      <Drift down icons={["snow", "heart"]} colours={["#7340ea", "#de3054", "#ffffff"]} count={14} />
+      <Friend art="pinkHat" from="left" loop="hop" delay={0.8} className="bottom-[5%] left-[9%] w-24" />
+      <Friend art="hat" from="right" loop="hop" delay={1.1} className="bottom-[5%] right-[9%] w-28" />
     </>
   );
 }
@@ -239,6 +278,8 @@ function MonthsReview() {
   const months = [["October", "bg-eli-orange"], ["November", "bg-eli-periwinkle"], ["December", "bg-eli-yellow"]];
   return (
     <>
+      <Gears className="-bottom-6 left-[6%] w-24" />
+      <Friend art="hat" from="right" loop="hop" delay={1.6} className="bottom-[4%] right-[7%] w-20" />
       <Lines>
         {[
           <p key="a" className="text-2xl font-bold">Now…</p>,
@@ -254,7 +295,7 @@ function MonthsReview() {
             animate={{ opacity: 1, x: 0, rotate: [-3, 2, -2][k] }}
             transition={{ type: "spring", stiffness: 220, damping: 15, delay: 0.9 + k * 0.25 }}
           >
-            {name}
+            <span className="loop-hop inline-block" style={{ animationDelay: `${1.8 + k * 0.2}s` }}>{name}</span>
           </motion.p>
         ))}
       </div>
@@ -262,7 +303,7 @@ function MonthsReview() {
   );
 }
 
-function PostScreen({ post, kicker, dark = false }: { post: Post; kicker?: string; dark?: boolean }) {
+function PostScreen({ post, kicker, sticker, sparkle, dark = false }: { post: Post; kicker?: string; sticker: ArtName; sparkle?: ArtName; dark?: boolean }) {
   return (
     <>
       {kicker && (
@@ -270,6 +311,7 @@ function PostScreen({ post, kicker, dark = false }: { post: Post; kicker?: strin
           {kicker}
         </motion.p>
       )}
+      <div className="relative">
       <motion.img
         src={`${post.image}-640.webp`}
         srcSet={`${post.image}-640.webp 640w, ${post.image}-1280.webp 1280w`}
@@ -277,10 +319,12 @@ function PostScreen({ post, kicker, dark = false }: { post: Post; kicker?: strin
         alt={post.alt}
         draggable={false}
         className="aspect-square w-[min(80vw,360px,calc(100dvh-375px))] rounded-[1.5rem] object-cover shadow-[0_18px_40px_rgb(0_0_0/0.3)]"
-        initial={{ opacity: 0, scale: 0.8, rotate: -8 }}
-        animate={{ opacity: 1, scale: 1, rotate: -2 }}
-        transition={{ type: "spring", stiffness: 200, damping: 16, delay: 0.15 }}
+        initial={{ opacity: 0, scale: 0.5, rotate: -24, y: 90 }}
+        animate={{ opacity: 1, scale: 1, rotate: -2, y: 0 }}
+        transition={{ type: "spring", stiffness: 190, damping: 13, delay: 0.15 }}
       />
+      <Stickers art={sticker} sparkle={sparkle} />
+      </div>
       <Lines delay={0.6} gap={0.25}>
         {[
           <p key="t" className={`eyebrow mt-6 ${dark ? "text-eli-yellow" : ""}`}>{post.tag}</p>,
@@ -306,17 +350,20 @@ function SiwesFlyer({ flyer }: { flyer: Edition["moments"]["siwes"]["flyer"] }) 
           <h2 key="h" className="display mt-1 [--display-size:clamp(2.6rem,14vw,4.2rem)]">Let&apos;s Talk SIWES.</h2>,
         ]}
       </Lines>
+      <div className="relative mt-6">
       <motion.img
         src={`${flyer.image}-640.webp`}
         srcSet={`${flyer.image}-640.webp 640w, ${flyer.image}-1280.webp 1280w`}
         sizes="(max-width: 480px) 82vw, 380px"
         alt={flyer.alt}
         draggable={false}
-        className="mt-6 aspect-square w-[min(82vw,380px,46dvh)] rounded-[1.25rem] object-cover shadow-[0_18px_40px_rgb(0_0_0/0.3)]"
+        className="aspect-square w-[min(82vw,380px,46dvh)] rounded-[1.25rem] object-cover shadow-[0_18px_40px_rgb(0_0_0/0.3)]"
         initial={{ opacity: 0, scale: 0.2, rotate: -18, y: 120 }}
         animate={{ opacity: 1, scale: 1, rotate: -3, y: 0 }}
         transition={{ type: "spring", stiffness: 180, damping: 13, delay: 0.8 }}
       />
+      <Stickers art="spanner" delay={1.4} />
+      </div>
     </>
   );
 }
@@ -353,9 +400,15 @@ function SiwesPeople({ siwes }: { siwes: Edition["moments"]["siwes"] }) {
       <motion.p className="headline mt-5 text-eli-yellow" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", delay: 1.1 }}>
         as our panelists!
       </motion.p>
-      <motion.div className="mt-10 w-full" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }}>
+      <motion.div className="mt-[clamp(0.5rem,3dvh,2.5rem)] w-full" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5 }}>
         <p className="text-xl font-bold">{siwes.registrations}+ girls signed up</p>
-        <div aria-hidden className="mt-3 h-14 w-full overflow-hidden rounded-full bg-white/20">
+        <div className="relative">
+          {/* The hard hat rides along with the count */}
+          <motion.div aria-hidden className="absolute top-1 z-10 -ml-16 w-14" style={{ left: width }}>
+            <img src="/wrapped/branding/illustrations/hard-cap.png" alt="" className="loop-hop block w-full" />
+          </motion.div>
+        </div>
+        <div aria-hidden className="mt-9 h-14 w-full overflow-hidden rounded-full bg-white/20">
           <motion.div className="flex h-full items-center justify-end rounded-full bg-eli-yellow pr-5 text-eli-charcoal" style={{ width }}>
             <span className="text-2xl font-bold tabular-nums">{n}</span>
           </motion.div>
@@ -385,7 +438,8 @@ function PadJar({ partner }: { partner: string }) {
     <>
       <HiddenGear id="bank" className="left-[5%] top-[13%]" />
       <p className="text-lg font-medium">With {partner}, so every girl feels safe when she needs an extra pad.</p>
-      <div className="relative mt-6 w-44" aria-hidden>
+      {/* The jar wobbles for every heart (the tiny odd/even change makes it replay) */}
+      <motion.div className="relative mt-6 w-44 origin-bottom" aria-hidden animate={hearts ? { scaleX: [1, 1.07 + (hearts % 2) / 1000, 0.97, 1], scaleY: [1, 0.93, 1.04, 1] } : undefined} transition={{ duration: 0.45 }}>
         <div className="mx-auto h-4 w-[70%] rounded-t-xl bg-eli-yellow" />
         <div className="relative h-52 overflow-hidden rounded-[2.2rem] bg-white/95">
           <div className="absolute inset-x-3 bottom-3 flex flex-wrap-reverse content-start justify-center gap-1">
@@ -397,7 +451,7 @@ function PadJar({ partner }: { partner: string }) {
           </div>
           {hearts === 0 && <p className="absolute inset-x-0 top-1/3 text-sm font-bold text-eli-charcoal/40">Empty… for now</p>}
         </div>
-      </div>
+      </motion.div>
       <motion.button
         ref={button}
         type="button"
@@ -422,6 +476,13 @@ function SignOff({ finale, music, go }: { finale: Edition["finale"]; music?: Tra
   const ref = useRef<HTMLButtonElement>(null);
   const [n, setN] = useState(0);
   return (
+    <>
+    {/* The whole gang takes a bow */}
+    <div aria-hidden className="absolute inset-x-6 bottom-4 -z-10 flex items-end justify-between">
+      {(["pinkHat", "goggles", "hat", "pinkGear", "spanner"] as const).map((art, k) => (
+        <Friend key={art} art={art} flow from="bottom" loop="hop" delay={0.9 + k * 0.14} className="w-[15%]" />
+      ))}
+    </div>
     <Lines gap={0.3}>
       {[
         // Stamp alone is allowed; official file, ≥ 70px.
@@ -454,6 +515,7 @@ function SignOff({ finale, music, go }: { finale: Edition["finale"]; music?: Tra
         ] : []),
       ]}
     </Lines>
+    </>
   );
 }
 
@@ -479,60 +541,74 @@ export function buildScreens(edition: Edition): Screen[] {
     {
       id: "we-grew", part: "growth", partLabel: "We grew", label: "We grew. Like, a lot.", theme: "purple",
       render: () => (
+        <>
+        <Friend art="ruler" from="bottom" loop="bob" delay={0.5} className="-bottom-2 -right-3 w-28" />
+        <Friend art="blocks" from="left" loop="hop" delay={0.8} className="bottom-[8%] left-[4%] w-24" />
+        <Friend art="burst" loop="turn" delay={0.3} className="left-[8%] top-[14%] w-20" />
         <Lines gap={0.5}>
           {[
-            <h2 key="a" className="display [--display-size:clamp(3.4rem,18vw,6rem)]">We grew.</h2>,
-            <p key="b" className="display text-eli-yellow [--display-size:clamp(2.4rem,12vw,4rem)]">Like, a lot.</p>,
+            <motion.h2 key="a" className="display origin-bottom [--display-size:clamp(3.4rem,18vw,6rem)]" initial={{ scale: 0.15 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 130, damping: 9, delay: 0.3 }}>We grew.</motion.h2>,
+            <p key="b" className="display text-eli-yellow [--display-size:clamp(2.4rem,12vw,4rem)]"><Bouncy text="Like, a lot." delay={0.9} /></p>,
           ]}
         </Lines>
+        </>
       ),
     },
-    { id: "whatsapp", part: "growth", partLabel: "We grew", label: `WhatsApp community: from ${whatsapp.from} to ${whatsapp.value}`, theme: "purple", duration: 2.6, render: () => <StatScreen stat={whatsapp} /> },
-    { id: "instagram", part: "growth", partLabel: "We grew", label: `Instagram: from ${instagram.from} to ${instagram.value}`, theme: "pink", duration: 2.6, render: () => <StatScreen stat={instagram} /> },
-    { id: "tiktok", part: "growth", partLabel: "We grew", label: `TikTok: from ${tiktok.from} to ${tiktok.value}`, theme: "purple", duration: 2.6, render: () => <StatScreen stat={tiktok} /> },
+    { id: "whatsapp", part: "growth", partLabel: "We grew", label: `WhatsApp community: from ${whatsapp.from} to ${whatsapp.value}`, theme: "purple", duration: 2.6, render: () => <StatScreen stat={whatsapp} icon="chat" colours={["#f1f333", "#ffffff", "#90a8ed"]} /> },
+    { id: "instagram", part: "growth", partLabel: "We grew", label: `Instagram: from ${instagram.from} to ${instagram.value}`, theme: "pink", duration: 2.6, render: () => <StatScreen stat={instagram} icon="heart" colours={["#ffffff", "#f1f333", "#7340ea"]} /> },
+    { id: "tiktok", part: "growth", partLabel: "We grew", label: `TikTok: from ${tiktok.from} to ${tiktok.value}`, theme: "purple", duration: 2.6, render: () => <StatScreen stat={tiktok} icon="note" colours={["#f1f333", "#ffffff", "#ff611e"]} /> },
 
     { id: "the-months", part: "october", partLabel: "Month by month", label: "Now, let's review the months", theme: "pink", sound: "month", render: () => <MonthsReview /> },
     { id: "october", part: "october", partLabel: "October", label: "Welcome to October", theme: "orange", sound: "month", render: () => <MonthIntro month={0} name="October" line="Here's what went down. 👇🏾" /> },
-    { id: "october-independence", part: "october", partLabel: "October", label: indep.title, theme: "orange", render: () => <PostScreen post={indep} kicker="We kicked it off with…" /> },
-    { id: "october-wcw", part: "october", partLabel: "October", label: `Woman Crush Wednesday: ${wcwOct.title}`, theme: "orange", render: () => <PostScreen post={wcwOct} kicker="Then our first WCW 💕" /> },
-    { id: "october-girl-child", part: "october", partLabel: "October", label: girlChild.title, theme: "orange", render: () => <PostScreen post={girlChild} kicker="And we celebrated every girl." /> },
+    { id: "october-independence", part: "october", partLabel: "October", label: indep.title, theme: "orange", render: () => <PostScreen sticker="hat" post={indep} kicker="We kicked it off with…" /> },
+    { id: "october-wcw", part: "october", partLabel: "October", label: `Woman Crush Wednesday: ${wcwOct.title}`, theme: "orange", render: () => <PostScreen sticker="pinkGear" post={wcwOct} kicker="Then our first WCW 💕" /> },
+    { id: "october-girl-child", part: "october", partLabel: "October", label: girlChild.title, theme: "orange", render: () => <PostScreen sticker="fist" post={girlChild} kicker="And we celebrated every girl." /> },
 
     { id: "november", part: "november", partLabel: "November", label: "Welcome to November", theme: "periwinkle", sound: "month", render: () => <MonthIntro month={1} name="November" done="That's October done" /> },
     { id: "november-siwes", part: "november", partLabel: "November", label: "Let's Talk SIWES", theme: "periwinkle", render: () => <SiwesFlyer flyer={m.siwes.flyer} /> },
     { id: "november-siwes-people", part: "november", partLabel: "November", label: `We had ladies who interned at ${m.siwes.companies.join(", ")} as our panelists. ${m.siwes.registrations}+ girls signed up, ${m.siwes.attendance} pulled up`, theme: "purple", duration: 3, render: () => <SiwesPeople siwes={m.siwes} /> },
-    { id: "november-volunteer", part: "november", partLabel: "November", label: `Volunteer of the Month: ${votm.title}`, theme: "periwinkle", render: () => <PostScreen post={votm} kicker="Volunteer of the Month is back! 🙌🏾" /> },
+    { id: "november-volunteer", part: "november", partLabel: "November", label: `Volunteer of the Month: ${votm.title}`, theme: "periwinkle", render: () => <PostScreen sticker="pinkHat" post={votm} kicker="Volunteer of the Month is back! 🙌🏾" /> },
     {
       id: "november-wcw", part: "november", partLabel: "November", label: `Woman Crush Wednesday: ${wcwNov.title}`, theme: "periwinkle",
-      render: () => (<><HiddenGear id="wanted" className="right-[5%] top-[13%]" /><PostScreen post={wcwNov} kicker="And another WCW 💕" /></>),
+      render: () => (<><HiddenGear id="wanted" className="right-[5%] top-[13%]" /><PostScreen sticker="goggles" post={wcwNov} kicker="And another WCW 💕" /></>),
     },
 
     { id: "december", part: "december", partLabel: "December", label: "Welcome to December", theme: "yellow", sound: "month", render: () => <MonthIntro month={2} name="December" done="That's November done" line="Saving the sweetest for last. 🎄" /> },
     ...m.december.map((post, k): Screen => ({
       id: `december-${post.id}`, part: "december", partLabel: "December", label: post.title, theme: "yellow",
-      render: () => <PostScreen post={post} kicker={k === 0 ? "First, December's WCW 💕" : undefined} />,
+      render: () => <PostScreen sticker={k % 2 ? "pinkGear" : "hat"} sparkle="burst" post={post} kicker={k === 0 ? "First, December's WCW 💕" : undefined} />,
     })),
     {
       id: "december-elimas", part: "december", partLabel: "December", label: "ELiMAS, a first since ELi began", theme: "yellow",
       render: () => (
+        <>
+        <Drift down icons={["snow", "heart"]} colours={["#7340ea", "#de3054", "#ffffff"]} count={16} />
+        <Friend art="pinkGear" from="left" loop="turn" delay={0.7} className="-bottom-6 -left-6 w-32" />
+        <Friend art="hat" from="right" loop="hop" delay={0.9} className="bottom-[5%] right-[9%] w-28" />
         <Lines gap={0.5}>
           {[
             <p key="a" className="eyebrow text-eli-purple">A first since <ELi /> began</p>,
-            <h2 key="b" className="display mt-3 [--display-size:clamp(4rem,22vw,7rem)]">ELiMAS.</h2>,
+            <h2 key="b" className="display mt-3 [--display-size:clamp(4rem,22vw,7rem)]"><Bouncy text="ELiMAS." delay={0.7} gap={0.08} /></h2>,
             <p key="c" className="mt-3 text-xl font-medium">{m.elimas.girls} girls. {m.elimas.sponsors} sponsors. Presents for everyone.</p>,
           ]}
         </Lines>
+        </>
       ),
     },
     { id: "december-elimas-gifts", part: "december", partLabel: "December", label: "Open the ELiMAS presents", theme: "yellow", hint: true, render: () => <Gifts elimas={m.elimas} /> },
     {
       id: "december-pad-bank", part: "december", scene: "gentle", partLabel: "December", label: "The ELi Pad Bank", theme: "pink",
       render: () => (
+        <>
+        <Drift icons={["heart"]} colours={["#ffffff", "#f1f333", "#90a8ed"]} count={10} />
+        <Friend art="coil" from="bottom" loop="beat" delay={0.8} flow className="mb-8 w-28" />
         <Lines gap={0.45}>
           {[
             <p key="a" className="text-xl font-bold">And to wrap it up…</p>,
             <h2 key="b" className="display mt-3 [--display-size:clamp(3.2rem,16vw,5.4rem)]">The <span className="normal-case">ELi</span> Pad Bank.</h2>,
           ]}
         </Lines>
+        </>
       ),
     },
     { id: "december-pad-bank-jar", part: "december", scene: "gentle", partLabel: "December", label: "Fill the Pad Bank jar with love", theme: "pink", hint: true, render: () => <PadJar partner={m.padBank.partner} /> },
@@ -540,6 +616,9 @@ export function buildScreens(edition: Edition): Screen[] {
     {
       id: "that-was-100-days", part: "end", partLabel: "100 days", label: `${f.kicker} ${f.motto.lead} ${f.motto.lines.join(" ")}`, theme: "pink",
       render: () => (
+        <>
+        <Drift icons={["heart"]} colours={["#ffffff", "#f1f333", "#90a8ed"]} count={9} />
+        <Friend art="fist" from="bottom" loop="punch" delay={2} className="-bottom-3 left-1/2 -ml-12 w-24" />
         <Lines gap={0.5}>
           {[
             <p key="k" className="text-balance text-xl font-bold">{f.kicker}</p>,
@@ -549,17 +628,23 @@ export function buildScreens(edition: Edition): Screen[] {
             )),
           ]}
         </Lines>
+        </>
       ),
     },
     {
       id: "see-you-in-2027", part: "end", partLabel: "See you in 2027", label: `${f.turn} ${f.closing}`, theme: "purple", sound: "win",
       render: () => (
+        <>
+        <Gears className="-bottom-5 left-[8%] w-24" />
+        <Friend art="blocks" from="right" loop="hop" delay={0.9} className="bottom-[4%] right-[7%] w-28" />
+        <Friend art="star" loop="twinkle" delay={0.6} className="right-[12%] top-[15%] w-14" />
         <Lines gap={0.7}>
           {[
             <p key="t" className="headline">{f.turn}</p>,
-            <p key="c" className="display mt-10 text-eli-yellow [--display-size:clamp(3.2rem,16vw,5rem)]">{f.closing}</p>,
+            <p key="c" className="display mt-10 text-eli-yellow [--display-size:clamp(3.2rem,16vw,5rem)]"><Bouncy text={f.closing} delay={0.9} gap={0.03} /></p>,
           ]}
         </Lines>
+        </>
       ),
     },
     { id: "this-is-eli", part: "end", scene: "october", partLabel: "The end", label: f.signoff, theme: "yellow", render: ({ go }) => <SignOff finale={f} music={edition.music} go={go} /> },
