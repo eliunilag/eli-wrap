@@ -306,10 +306,17 @@ export const edition2026: Edition = {
     padBank: { partner: "ULES" },
   },
 
+  // Madeby.Ed's remix, used with the owner's permission (confirmed by ELi, 22 Dec 2026).
+  // The quiet lead-in plays once, then 16 bars (122 BPM) repeat from the drop.
+  music: {
+    src: "/wrapped/audio/madeby-ed-remix.mp3",
+    credit: "Madeby.Ed",
+    url: "https://www.tiktok.com/@madeby.ed",
+    loop: [3.063, 34.5384],
+  },
   finale: {
     kicker: "And that's just the first 100 days.",
-    lines: ["We grew.", "We showed up.", "We're just getting started."],
-    motto: "Government for the girls, by the girls, with the girls. 💕",
+    motto: { lead: "ELi 4.0 is the government", lines: ["for the girls,", "by the girls,", "with the girls. 💕"] },
     turn: "2027? You don't want to miss what's in store, because we're cooking. 🔥",
     closing: "Be there, girlies. 💕",
     signoff: "This is ELi.",

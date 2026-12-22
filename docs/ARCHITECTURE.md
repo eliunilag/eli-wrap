@@ -593,11 +593,12 @@ components/wrapped/
     ├── progress.ts         # ScreenProgress: a 0→1 value per screen for entrance animations
     ├── Orbit.tsx           # the Chair + pink tablers orbit
     └── Gifts.tsx           # the ELiMAS presents
-lib/music.ts                # the background loop: original 8 bars, written as notes
+lib/instruments.ts          # guitar, talking drum, spanner… modelled sample by sample
+lib/music.ts                # ELi's theme: the score, its layers and the mix per part
 lib/sound.ts                # plays the music, plus synthesised sound effects (Web Audio API) + mute setting
 ```
 
-**Order (27 screens):** start → "A new sheriff is in town" → team orbit → "We grew" → WhatsApp → Instagram → TikTok → *Let's review the months* → *Welcome to October* → Independence Day → WCW Obiamaka → Girl Child Day → *Welcome to November* → Let's Talk SIWES + flyer → who spoke + turnout → Volunteer of the Month → WCW Moyinoluwa → *Welcome to December* → WCW Aisha → ELiMAS → four presents → ELi Pad Bank → fill the jar → "that's just the first 100 days" → "Government for the girls…" → "2027? … Be there, girlies." → "This is ELi" (confetti, watch again).
+**Order (26 screens):** start → "A new sheriff is in town" → team orbit → "We grew" → WhatsApp → Instagram → TikTok → *Let's review the months* → *Welcome to October* → Independence Day → WCW Obiamaka → Girl Child Day → *Welcome to November* → Let's Talk SIWES + flyer → who spoke + turnout → Volunteer of the Month → WCW Moyinoluwa → *Welcome to December* → WCW Aisha → ELiMAS → four presents → ELi Pad Bank → fill the jar → "that's just the first 100 days, ELi 4.0 is the government for the girls…" → "2027? … Be there, girlies." → "This is ELi" (confetti, watch again).
 
 **No black (Chair, 22 Dec 2026).** Charcoal is for text and thin outlines only, never a background. There is no charcoal theme.
 
@@ -610,6 +611,12 @@ lib/sound.ts                # plays the music, plus synthesised sound effects (W
 - On big screens the story sits in a phone-sized frame with arrow buttons either side.
 - Screen readers hear each screen's label through a polite live region.
 
-**Sound.** A background loop plays from the first tap to the end, pauses when the visitor leaves the tab, and follows the mute button. It is mixed in small slices while the first screen shows, so it never freezes a phone. All effects are generated in the browser (no audio files, nothing to license): a soft tick for next, a falling tick for back, a whoosh and chord for each new month, a rising "ding" when a number lands, pops for presents and hearts, and a sparkle for celebrations. Sound starts after the first tap (browser rule) and the speaker button mutes it; the choice is remembered (`localStorage` key `eli-wrapped-muted`). A music track could be added later if ELi has one it owns the rights to.
+**Sound.** ELi's own theme (`lib/music.ts`): a highlife groove in F, 106 BPM, 16 bars, played by highlife guitars, bass, electric piano, talking drum and shekere, with an engineering workshop (spanners, hammer, ratchet) as the percussion. The tune opens on three rising notes, "E - L - i". The instruments are modelled in `lib/instruments.ts`, so there are no audio files and nothing to license.
+
+- **It follows the story.** The music is six layers in time with each other, and `SCENES` sets how loud each is per part: guitar and workshop alone on the intro, drums and bass arrive with the Chair, everything for the growth numbers, only warm guitar and piano for the Pad Bank. A screen can override its part with `scene`.
+- **Taps play the tune.** Each tap forward is the next note of the theme. A talking drum calls in each month, a ratchet and spanner land the numbers, and celebrations play E - L - i.
+- **It never freezes a phone.** Layers are prepared in slices of a few milliseconds while the first screen shows, guitar first, and each joins in time when ready.
+- **A real track can replace it.** Set `music` in the edition file (file, credit, link). It plays behind the whole story, the credit shows on the last page, taps become a light knock so they don't clash, and our own theme is the fallback if the file fails to load. Only use tracks with the owner's permission.
+- It starts on the first tap (browser rule), pauses when the visitor leaves, and follows the speaker button (`localStorage` key `eli-wrapped-muted`).
 
 **Adding or reordering a screen:** edit the list at the bottom of `story/screens.tsx`. Each entry has an `id` (for the URL), a `part` (which progress bar), a `theme` (one brand colour) and a `render` function.

@@ -17,7 +17,7 @@ export function WrappedExperience({ edition }: { edition: Edition }) {
   return (
     <MotionPrefProvider>
       <SurpriseProvider>
-        <Story screens={screens} />
+        <Story screens={screens} music={edition.music} />
       </SurpriseProvider>
     </MotionPrefProvider>
   );
