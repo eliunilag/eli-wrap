@@ -133,8 +133,13 @@ export type Edition = {
     december: Post[];
     padBank: { partner: string };
   };
-  finale: { kicker: string; lines: string[]; motto: string; turn: string; closing: string; signoff: string };
+  /** A real track to play behind the story, used with the owner's permission. Without one, ELi's own theme plays. */
+  music?: Track;
+  finale: { kicker: string; motto: { lead: string; lines: string[] }; turn: string; closing: string; signoff: string };
 };
+
+/** `src` is under /public, e.g. "/wrapped/audio/track.mp3". The credit shows on the last page and links to `url`. `loop` is the part to repeat, in seconds. */
+export type Track = { src: string; credit: string; url: string; loop?: [start: number, end: number] };
 
 /** One of ELi's published social posts (already public on @eliunilag). */
 export type Post = {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValueEvent, useTransform } from "motion/react";
 import { Heart, PartyPopper } from "lucide-react";
-import type { Edition, Post, Stat } from "@/content/schema";
+import type { Edition, Post, Stat, Track } from "@/content/schema";
 import { brand } from "@/content/brand";
 import { HiddenGear, useSurprise } from "@/lib/surprises";
 import { sfx, type SoundName } from "@/lib/sound";
@@ -24,6 +24,8 @@ export type Screen = {
   label: string;
   theme: Theme;
   sound?: SoundName;
+  /** Which mix of the music plays (SCENES in lib/music.ts). Defaults to `part`. */
+  scene?: string;
   /** Seconds the entrance animation takes (default 2.4). */
   duration?: number;
   /** Show "Tap to continue" on this screen even after the first few. */
@@ -415,7 +417,7 @@ function PadJar({ partner }: { partner: string }) {
 const popLines = ["Pop! Here's to 2027! 🎉", "Another one! 🎊", "You really like confetti, huh?", "Okay, one more…", "Fine. Infinite confetti. You earned it."];
 
 /** The very last screen: sign-off, confetti, and back to the start. */
-function SignOff({ finale, go }: { finale: Edition["finale"]; go: (i: number) => void }) {
+function SignOff({ finale, music, go }: { finale: Edition["finale"]; music?: Track; go: (i: number) => void }) {
   const { burstAt, toast } = useSurprise();
   const ref = useRef<HTMLButtonElement>(null);
   const [n, setN] = useState(0);
@@ -445,6 +447,11 @@ function SignOff({ finale, go }: { finale: Edition["finale"]; go: (i: number) =>
         <button key="again" type="button" onClick={() => go(0)} className="mt-4 px-4 py-3 font-bold underline decoration-2 underline-offset-4">
           Watch it again
         </button>,
+        ...(music ? [
+          <a key="music" href={music.url} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block px-4 py-2 text-sm font-medium">
+            🎧 Music: <span className="underline underline-offset-4">{music.credit}</span>
+          </a>,
+        ] : []),
       ]}
     </Lines>
   );
@@ -518,7 +525,7 @@ export function buildScreens(edition: Edition): Screen[] {
     },
     { id: "december-elimas-gifts", part: "december", partLabel: "December", label: "Open the ELiMAS presents", theme: "yellow", hint: true, render: () => <Gifts elimas={m.elimas} /> },
     {
-      id: "december-pad-bank", part: "december", partLabel: "December", label: "The ELi Pad Bank", theme: "pink",
+      id: "december-pad-bank", part: "december", scene: "gentle", partLabel: "December", label: "The ELi Pad Bank", theme: "pink",
       render: () => (
         <Lines gap={0.45}>
           {[
@@ -528,35 +535,21 @@ export function buildScreens(edition: Edition): Screen[] {
         </Lines>
       ),
     },
-    { id: "december-pad-bank-jar", part: "december", partLabel: "December", label: "Fill the Pad Bank jar with love", theme: "pink", hint: true, render: () => <PadJar partner={m.padBank.partner} /> },
+    { id: "december-pad-bank-jar", part: "december", scene: "gentle", partLabel: "December", label: "Fill the Pad Bank jar with love", theme: "pink", hint: true, render: () => <PadJar partner={m.padBank.partner} /> },
 
     {
-      id: "that-was-100-days", part: "end", partLabel: "100 days", label: f.kicker, theme: "purple",
+      id: "that-was-100-days", part: "end", partLabel: "100 days", label: `${f.kicker} ${f.motto.lead} ${f.motto.lines.join(" ")}`, theme: "pink",
       render: () => (
-        <Lines gap={0.55}>
+        <Lines gap={0.5}>
           {[
-            <p key="k" className="mb-6 text-xl font-bold">{f.kicker}</p>,
-            ...f.lines.map((l, k) => (
-              <p key={l} className={`display [--display-size:clamp(2.6rem,13vw,4.4rem)] ${k === f.lines.length - 1 ? "text-eli-yellow" : ""}`}>{l}</p>
+            <p key="k" className="text-balance text-xl font-bold">{f.kicker}</p>,
+            <p key="l" className="headline mt-10">{f.motto.lead}</p>,
+            ...f.motto.lines.map((l, k) => (
+              <p key={l} className={`display mt-3 [--display-size:clamp(2rem,11vw,3.4rem)] ${k === f.motto.lines.length - 1 ? "text-eli-yellow" : ""}`}>{l}</p>
             )),
           ]}
         </Lines>
       ),
-    },
-    {
-      id: "for-the-girls", part: "end", partLabel: "100 days", label: f.motto, theme: "pink",
-      render: () => {
-        const [line, hearts] = [f.motto.replace(/\s*💕$/, ""), f.motto.match(/💕$/) ? " 💕" : ""];
-        return (
-          <Lines gap={0.5}>
-            {line.split(", ").map((part, k, all) => (
-              <p key={part} className={`display [--display-size:clamp(2.4rem,12vw,4rem)] ${k === 0 ? "" : "mt-3"} ${k === all.length - 1 ? "text-eli-yellow" : ""}`}>
-                {part.replace(/\.$/, "")}{k < all.length - 1 ? "," : "."}{k === all.length - 1 ? hearts : ""}
-              </p>
-            ))}
-          </Lines>
-        );
-      },
     },
     {
       id: "see-you-in-2027", part: "end", partLabel: "See you in 2027", label: `${f.turn} ${f.closing}`, theme: "purple", sound: "win",
@@ -569,6 +562,6 @@ export function buildScreens(edition: Edition): Screen[] {
         </Lines>
       ),
     },
-    { id: "this-is-eli", part: "end", partLabel: "The end", label: f.signoff, theme: "yellow", render: ({ go }) => <SignOff finale={f} go={go} /> },
+    { id: "this-is-eli", part: "end", scene: "october", partLabel: "The end", label: f.signoff, theme: "yellow", render: ({ go }) => <SignOff finale={f} music={edition.music} go={go} /> },
   ];
 }

@@ -4,9 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue } from "motion/react";
 import { ChevronLeft, ChevronRight, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useMotionPref } from "@/lib/motion-pref";
-import { isMuted, onMutedChange, prepareMusic, setMuted, sfx, unlockSound } from "@/lib/sound";
+import { isMuted, onMutedChange, prepareMusic, setMuted, setScene, setTrack, sfx, unlockSound } from "@/lib/sound";
 import { track } from "@/lib/analytics";
 import { ScreenProgress } from "./progress";
+import type { Track } from "@/content/schema";
 import type { Screen } from "./screens";
 
 /** Themes reuse the brand pairings in globals.css (.theme-*). */
@@ -20,7 +21,7 @@ const darkThemes = new Set(["pink", "purple"]);
  *  - Each screen gets a fresh 0→1 progress value for its entrance animation.
  *  - The URL hash follows the screen, so a link can open on any screen.
  */
-export function Story({ screens }: { screens: Screen[] }) {
+export function Story({ screens, music }: { screens: Screen[]; music?: Track }) {
   const [i, setI] = useState(0);
   const [dir, setDir] = useState(1);
   const [muted, setMutedState] = useState(false);
@@ -36,13 +37,15 @@ export function Story({ screens }: { screens: Screen[] }) {
     const at = screens.findIndex((s) => s.id === id);
     if (at > 0) setI(at);
     setMutedState(isMuted());
-    if (!isMuted()) void prepareMusic();
+    setTrack(music);
+    if (!isMuted()) prepareMusic();
     return onMutedChange(setMutedState);
-  }, [screens]);
+  }, [screens, music]);
 
   // Per-screen: entrance progress, URL, analytics, "tap to continue" hint.
   useEffect(() => {
     progress.set(0);
+    setScene(screen.scene ?? screen.part);
     const a = animate(progress, 1, { duration: reduced ? 0.01 : screen.duration ?? 2.4, ease: "linear" });
     history.replaceState(null, "", `#${screen.id}`);
     track("chapter_view", { chapter: screen.id });
