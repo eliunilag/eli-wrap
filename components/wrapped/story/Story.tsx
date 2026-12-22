@@ -4,13 +4,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, animate, motion, useMotionValue } from "motion/react";
 import { ChevronLeft, ChevronRight, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { useMotionPref } from "@/lib/motion-pref";
-import { isMuted, onMutedChange, setMuted, sfx, unlockSound } from "@/lib/sound";
+import { isMuted, onMutedChange, prepareMusic, setMuted, sfx, unlockSound } from "@/lib/sound";
 import { track } from "@/lib/analytics";
 import { ScreenProgress } from "./progress";
 import type { Screen } from "./screens";
 
 /** Themes reuse the brand pairings in globals.css (.theme-*). */
-const darkThemes = new Set(["pink", "purple", "charcoal"]);
+const darkThemes = new Set(["pink", "purple"]);
 
 /**
  * The story player: one idea per screen, Spotify Wrapped / Instagram stories style.
@@ -36,6 +36,7 @@ export function Story({ screens }: { screens: Screen[] }) {
     const at = screens.findIndex((s) => s.id === id);
     if (at > 0) setI(at);
     setMutedState(isMuted());
+    if (!isMuted()) void prepareMusic();
     return onMutedChange(setMutedState);
   }, [screens]);
 
@@ -82,6 +83,7 @@ export function Story({ screens }: { screens: Screen[] }) {
   }, [next, prev]);
 
   const onTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    unlockSound(); // any tap may be the first one, e.g. when a link opens mid-story
     if ((e.target as HTMLElement).closest("button, a, input, [data-interactive]")) return;
     const r = e.currentTarget.getBoundingClientRect();
     if (e.clientX - r.left < r.width * 0.3) prev();
@@ -102,7 +104,7 @@ export function Story({ screens }: { screens: Screen[] }) {
 
   return (
     <MotionConfig reducedMotion={reduced ? "always" : "user"}>
-      <div className="fixed inset-0 bg-eli-charcoal">
+      <div className="fixed inset-0 bg-[#dbe3f9]">
         {/* Soft brand glow around the phone-sized frame on big screens */}
         <div aria-hidden className="absolute inset-0 hidden place-items-center sm:grid">
           <div className="blob size-[70vmin] opacity-40 blur-3xl" />
@@ -141,7 +143,7 @@ export function Story({ screens }: { screens: Screen[] }) {
                   {muted ? <VolumeX className="size-5" aria-hidden /> : <Volume2 className="size-5" aria-hidden />}
                 </button>
                 {i > 0 && (
-                  <button type="button" onClick={() => go(1)} aria-label="Start again" className="grid size-10 place-items-center rounded-full">
+                  <button type="button" onClick={() => go(0)} aria-label="Start again" className="grid size-10 place-items-center rounded-full">
                     <RotateCcw className="size-5" aria-hidden />
                   </button>
                 )}
@@ -181,7 +183,7 @@ export function Story({ screens }: { screens: Screen[] }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
               >
-                <span className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold ${dark ? "bg-white text-eli-charcoal" : "bg-eli-charcoal text-white"}`}>
+                <span className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-bold ${dark ? "bg-white text-eli-charcoal" : "bg-eli-purple text-white"}`}>
                   {i === 0 ? "Tap anywhere to start" : "Tap to continue"}
                   <motion.span animate={{ x: [0, 4, 0] }} transition={{ repeat: Infinity, duration: 1 }}>
                     <ChevronRight className="size-4" />

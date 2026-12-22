@@ -11,25 +11,18 @@ const hex: Record<string, string> = {
   "bg-eli-yellow": "#f1f333", "bg-white": "#ffffff", "bg-eli-pink": "#de3054", "bg-eli-purple": "#7340ea", "bg-eli-teal": "#23a094",
 };
 
-type Gift = { big?: string; small: string; paper: string; ribbon: string };
+type Gift = { big: string; small: string; paper: string; ribbon: string };
 
 /**
  * ELiMAS: a pile of presents. Tap each one to open it; the facts are inside.
  * Very little text on screen until the visitor plays.
  */
 export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
-  // Four facts, five empty boxes that just burst with confetti, mixed up.
-  const empty = (paper: string, ribbon: string): Gift => ({ small: "", paper, ribbon });
   const gifts: Gift[] = [
-    { big: `${elimas.gifts}+`, small: "gifts", paper: "bg-eli-pink", ribbon: "bg-eli-yellow" },
-    empty("bg-eli-purple", "bg-eli-yellow"),
+    { big: `${elimas.gifts}+`, small: "gifts", paper: "bg-eli-pink", ribbon: "bg-white" },
     { big: String(elimas.sponsors), small: "sponsors", paper: "bg-white", ribbon: "bg-eli-purple" },
-    empty("bg-white", "bg-eli-pink"),
-    empty("bg-eli-teal", "bg-eli-yellow"),
     { big: String(elimas.girls), small: "girls came", paper: "bg-eli-purple", ribbon: "bg-eli-pink" },
-    empty("bg-eli-pink", "bg-white"),
     { big: elimas.giftsEach, small: "gifts each", paper: "bg-eli-teal", ribbon: "bg-white" },
-    empty("bg-white", "bg-eli-purple"),
   ];
   const [opened, setOpened] = useState<boolean[]>(() => gifts.map(() => false));
   const { burst, toast } = useSurprise();
@@ -43,8 +36,7 @@ export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
     setOpened(next);
     sfx.pop();
     const r = el.getBoundingClientRect();
-    const isEmpty = !gifts[i].big;
-    burst({ x: r.left + r.width / 2, y: r.top + r.height / 3, count: isEmpty ? 90 : 40, power: isEmpty ? 1.3 : 1 });
+    burst({ x: r.left + r.width / 2, y: r.top + r.height / 3, count: 60 });
     track("surprise", { what: "elimas_gift" });
     if (next.every(Boolean)) {
       setTimeout(() => {
@@ -62,7 +54,7 @@ export function Gifts({ elimas }: { elimas: Edition["moments"]["elimas"] }) {
       <p className="mt-1 text-sm font-medium text-eli-charcoal/60" aria-live="polite">
         {count === 0 ? "Tap a present" : `${count} of ${gifts.length} opened`}
       </p>
-      <ul data-interactive className="mt-6 grid w-full grid-cols-3 gap-x-3 gap-y-5">
+      <ul data-interactive className="mt-6 grid w-[min(100%,46dvh)] grid-cols-2 gap-x-5 gap-y-6">
         {gifts.map((g, i) => (
           <li key={i}>
             <Present gift={g} index={i} opened={opened[i]} onOpen={(el) => open(i, el)} />
@@ -81,7 +73,7 @@ function Present({ gift, index, opened, onOpen }: { gift: Gift; index: number; o
       ref={ref}
       type="button"
       onClick={() => ref.current && onOpen(ref.current)}
-      aria-label={opened ? (gift.big ? `${gift.big} ${gift.small}` : "Empty, just confetti!") : "Open this present"}
+      aria-label={opened ? `${gift.big} ${gift.small}` : "Open this present"}
       className="relative block aspect-square w-full cursor-pointer"
       initial={{ opacity: 0, y: 40, rotate: 0 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -99,15 +91,15 @@ function Present({ gift, index, opened, onOpen }: { gift: Gift; index: number; o
       <div className={`absolute inset-x-[6%] bottom-0 top-[22%] overflow-hidden rounded-xl border-[3px] border-eli-charcoal ${gift.paper}`}>
         <div className={`absolute inset-y-0 left-1/2 w-[14%] -translate-x-1/2 border-x-[3px] border-eli-charcoal ${gift.ribbon}`} />
         <AnimatePresence>
-          {opened && gift.big && (
+          {opened && (
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               transition={{ type: "spring", stiffness: 260, damping: 18 }}
               className={`absolute inset-0 flex flex-col items-center justify-center p-2 text-center ${gift.paper} ${dark ? "text-white" : "text-eli-charcoal"}`}
             >
-              {gift.big && <span className="text-[clamp(1.5rem,7vw,2.2rem)] font-bold leading-none tracking-tight">{gift.big}</span>}
-              <span className={`${gift.big ? "mt-0.5 text-xs" : "text-sm"} font-bold leading-tight`}>{gift.small}</span>
+              <span className="text-[clamp(2rem,10.5vw,3.2rem)] font-bold leading-none tracking-tight">{gift.big}</span>
+              <span className={`mt-1 text-lg font-bold leading-tight`}>{gift.small}</span>
             </motion.div>
           )}
         </AnimatePresence>
