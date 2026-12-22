@@ -1,7 +1,9 @@
 "use client";
 
+import { RATE, renderLoop } from "./music";
+
 /**
- * Tiny sound effects, synthesised with the Web Audio API (no audio files, so
+ * Background music (lib/music.ts) plus tiny sound effects, synthesised with the Web Audio API (no audio files, so
  * nothing to license or download). Browsers only allow sound after the visitor
  * taps, so the first tap ("Tap to start") unlocks it. Muting is remembered.
  */
@@ -18,6 +20,7 @@ export const isMuted = () => muted;
 export function setMuted(m: boolean) {
   muted = m;
   try { localStorage.setItem(KEY, m ? "1" : "0"); } catch {}
+  syncMusic();
   listeners.forEach((l) => l(m));
 }
 export function onMutedChange(l: (m: boolean) => void) {
@@ -31,7 +34,50 @@ export function unlockSound() {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
   ctx ??= new AC();
-  if (ctx.state === "suspended") void ctx.resume();
+  if (ctx.state !== "running") void ctx.resume();
+  syncMusic();
+}
+
+/* ---------- Background music ---------- */
+
+/** Sits under the effects, so taps still read clearly. */
+const MUSIC_LEVEL = 0.5;
+let musicGain: GainNode | null = null;
+
+/** Start the loop the first time it is wanted; after that, just fade it in or out. */
+function syncMusic() {
+  if (!ctx) return;
+  if (musicGain) {
+    musicGain.gain.setTargetAtTime(muted ? 0 : MUSIC_LEVEL, ctx.currentTime, muted ? 0.05 : 0.4);
+    return;
+  }
+  if (muted) return;
+  const audio = ctx;
+  const gain = (musicGain = audio.createGain());
+  gain.gain.value = 0;
+  gain.connect(audio.destination);
+  void prepareMusic().then((samples) => {
+    const buffer = audio.createBuffer(1, samples.length, RATE);
+    buffer.copyToChannel(samples, 0);
+    const src = audio.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    src.connect(gain);
+    src.start();
+    syncMusic();
+  });
+}
+
+let loop: ReturnType<typeof renderLoop> | null = null;
+/** Get the music ready ahead of the first tap. Safe to call more than once. */
+export const prepareMusic = () => (loop ??= renderLoop());
+
+// Go quiet when the visitor switches app or locks their phone, and pick up where it left off.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) void ctx?.suspend();
+    else void ctx?.resume();
+  });
 }
 
 function tone(freq: number, at: number, dur: number, opts: { type?: OscillatorType; gain?: number; to?: number } = {}) {

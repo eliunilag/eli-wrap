@@ -593,10 +593,13 @@ components/wrapped/
     ├── progress.ts         # ScreenProgress: a 0→1 value per screen for entrance animations
     ├── Orbit.tsx           # the Chair + pink tablers orbit
     └── Gifts.tsx           # the ELiMAS presents
-lib/sound.ts                # synthesised sound effects (Web Audio API) + mute setting
+lib/music.ts                # the background loop: original 8 bars, written as notes
+lib/sound.ts                # plays the music, plus synthesised sound effects (Web Audio API) + mute setting
 ```
 
-**Order (23 screens):** start → title (100-day counter) → "A new sheriff is in town" → team orbit → "We grew" → WhatsApp → Instagram → TikTok → *Welcome to October* → Independence Day → WCW Obiamaka → Girl Child Day → *Welcome to November* → Let's Talk SIWES → SIWES turnout → Volunteer of the Month → WCW Moyinoluwa → *Welcome to December* → ELiMAS → open the presents → ELi Pad Bank → fill the jar → "that's just the first 100 days" → "Be there, girlies."
+**Order (27 screens):** start → "A new sheriff is in town" → team orbit → "We grew" → WhatsApp → Instagram → TikTok → *Let's review the months* → *Welcome to October* → Independence Day → WCW Obiamaka → Girl Child Day → *Welcome to November* → Let's Talk SIWES + flyer → who spoke + turnout → Volunteer of the Month → WCW Moyinoluwa → *Welcome to December* → WCW Aisha → ELiMAS → four presents → ELi Pad Bank → fill the jar → "that's just the first 100 days" → "Government for the girls…" → "2027? … Be there, girlies." → "This is ELi" (confetti, watch again).
+
+**No black (Chair, 22 Dec 2026).** Charcoal is for text and thin outlines only, never a background. There is no charcoal theme.
 
 **How it works**
 
@@ -607,6 +610,6 @@ lib/sound.ts                # synthesised sound effects (Web Audio API) + mute s
 - On big screens the story sits in a phone-sized frame with arrow buttons either side.
 - Screen readers hear each screen's label through a polite live region.
 
-**Sound.** All effects are generated in the browser (no audio files, nothing to license): a soft tick for next, a falling tick for back, a whoosh and chord for each new month, a rising "ding" when a number lands, pops for presents and hearts, and a sparkle for celebrations. Sound starts after the first tap (browser rule) and the speaker button mutes it; the choice is remembered (`localStorage` key `eli-wrapped-muted`). A music track could be added later if ELi has one it owns the rights to.
+**Sound.** A background loop plays from the first tap to the end, pauses when the visitor leaves the tab, and follows the mute button. It is mixed in small slices while the first screen shows, so it never freezes a phone. All effects are generated in the browser (no audio files, nothing to license): a soft tick for next, a falling tick for back, a whoosh and chord for each new month, a rising "ding" when a number lands, pops for presents and hearts, and a sparkle for celebrations. Sound starts after the first tap (browser rule) and the speaker button mutes it; the choice is remembered (`localStorage` key `eli-wrapped-muted`). A music track could be added later if ELi has one it owns the rights to.
 
 **Adding or reordering a screen:** edit the list at the bottom of `story/screens.tsx`. Each entry has an `id` (for the URL), a `part` (which progress bar), a `theme` (one brand colour) and a `render` function.

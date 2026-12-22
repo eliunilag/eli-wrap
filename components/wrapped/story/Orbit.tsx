@@ -30,9 +30,10 @@ export function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boole
   });
   const counterSpin = useTransform(spin, (a) => -a * 0.7);
 
-  const chairScale = useTransform(p, [0.02, 0.16], [0, 1]);
-  const chairRotate = useTransform(p, [0.02, 0.16], [-25, 0]);
-  const ringOpacity = useTransform(p, [0.22, 0.34], [0, 1]);
+  // First the Chair alone, big; then she settles into the middle and her tablers fly in.
+  const chairScale = useTransform(p, [0.01, 0.08, 0.1, 0.42, 0.52], [0, 2.3, 2.2, 2.2, 1]);
+  const chairRotate = useTransform(p, [0.01, 0.1], [-25, 0]);
+  const ringOpacity = useTransform(p, [0.48, 0.58], [0, 1]);
   const { burst, toast } = useSurprise();
   const [yeehaws, setYeehaws] = useState(0);
 
@@ -66,11 +67,11 @@ export function Orbit({ team, reduced }: { team: Edition["team"]; reduced: boole
 
       {leads.map((t, i) => (
         <Tabler key={t.name} person={t} index={i} count={leads.length} radius={31} size={12} spin={spin}
-          progress={p} reduced={reduced} enter={[0.26, 0.5]} />
+          progress={p} reduced={reduced} enter={[0.5, 0.68]} />
       ))}
       {deputies.map((t, i) => (
         <Tabler key={t.name} person={t} index={i} count={deputies.length} radius={46} size={10} spin={counterSpin}
-          progress={p} reduced={reduced} enter={[0.42, 0.66]} offset={20} />
+          progress={p} reduced={reduced} enter={[0.62, 0.84]} offset={20} />
       ))}
     </div>
   );
@@ -139,13 +140,13 @@ function Avatar({ person, colour, big = false }: { person: Person; colour: strin
         )}
       </div>
       {big ? (
-        <figcaption className="mt-2 whitespace-nowrap rounded-full bg-eli-charcoal px-3 py-1 font-bold leading-tight text-white">
+        <figcaption className="mt-2 whitespace-nowrap rounded-full bg-eli-purple px-3 py-1 font-bold leading-tight text-white">
           <span className="block text-sm sm:text-lg">{person.name}</span>
           <span className="block text-[10px] font-medium text-eli-yellow sm:text-xs">{person.role}</span>
         </figcaption>
       ) : (
         // Name tag appears on hover
-        <figcaption className="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap rounded-full bg-eli-charcoal px-2 py-0.5 text-[7px] font-bold text-white group-hover:block">
+        <figcaption className="pointer-events-none absolute top-full mt-1 hidden whitespace-nowrap rounded-full bg-eli-purple px-2 py-0.5 text-[7px] font-bold text-white group-hover:block">
           {person.name} · {person.role}
         </figcaption>
       )}
